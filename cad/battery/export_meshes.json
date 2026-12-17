@@ -1,0 +1,60 @@
+{
+  "commands": [
+    {
+      "command": "file.export_stl",
+      "params": {
+        "path": "mesh/Sleeve.stl",
+        "bodies": [
+          "Sleeve"
+        ],
+        "chord": 0.002
+      }
+    },
+    {
+      "command": "file.export_stl",
+      "params": {
+        "path": "mesh/Can.stl",
+        "bodies": [
+          "Can"
+        ],
+        "chord": 0.002
+      }
+    },
+    {
+      "command": "file.export_stl",
+      "params": {
+        "path": "mesh/Seal.stl",
+        "bodies": [
+          "Seal"
+        ],
+        "chord": 0.002
+      }
+    },
+    {
+      "command": "file.export_stl",
+      "params": {
+        "path": "mesh/LeadPos.stl",
+        "bodies": [
+          "LeadPos"
+        ],
+        "chord": 0.002
+      }
+    },
+    {
+      "command": "file.export_stl",
+      "params": {
+        "path": "mesh/LeadNeg.stl",
+        "bodies": [
+          "LeadNeg"
+        ],
+        "chord": 0.002
+      }
+    },
+    {
+      "command": "inspect.measure",
+      "params": {
+        "summary": true
+      }
+    }
+  ]
+}

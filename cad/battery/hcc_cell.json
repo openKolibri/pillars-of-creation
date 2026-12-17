@@ -1,0 +1,401 @@
+{
+  "about": {
+    "design": "hcc_cell",
+    "format": "solidcraft/86",
+    "replay": "solidcraft-cli eval script.json (timeline.add steps need a build that reads this design format)",
+    "version": "0.60.1"
+  },
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "6.8 mm",
+        "name": "D",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "40 mm",
+        "name": "L",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "0.6 mm",
+        "name": "lip",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "0.3 mm",
+        "name": "recess",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "1.0 mm",
+        "name": "seal_h",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "2.5 mm",
+        "name": "P",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "0.5 mm",
+        "name": "dl",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "6 mm",
+        "name": "lead_len",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "body_names": [
+            "Sleeve"
+          ],
+          "height": "L",
+          "id": 1,
+          "name": "SleeveBlank",
+          "operation": "new_body",
+          "param_names": [
+            "d1",
+            "d2"
+          ],
+          "radius": "(D) / 2",
+          "requested_body_names": [
+            "Sleeve"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "edge_names": [
+            "F1:bottom|F1:side",
+            "F1:side|F1:top"
+          ],
+          "edge_refs": [
+            {
+              "dir": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max": [
+                3.3980265367183797,
+                3.3980265367183793,
+                40.00000000000001
+              ],
+              "min": [
+                -3.3980265367183797,
+                -3.39802653671838,
+                0.0
+              ]
+            },
+            {
+              "dir": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max": [
+                3.3980265367183797,
+                3.3980265367183793,
+                40.00000000000001
+              ],
+              "min": [
+                -3.3980265367183797,
+                -3.39802653671838,
+                0.0
+              ]
+            }
+          ],
+          "edges": [
+            [
+              3.4,
+              0.0,
+              0.0
+            ],
+            [
+              3.4,
+              0.0,
+              40.0
+            ]
+          ],
+          "id": 2,
+          "name": "SleeveRoll",
+          "param_names": [
+            "d3"
+          ],
+          "radius": "0.4",
+          "suppressed": false,
+          "turn": "auto",
+          "type": "fillet"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "height": "L + 2",
+          "id": 3,
+          "name": "SleeveBore",
+          "operation": "cut",
+          "param_names": [
+            "d4",
+            "d5"
+          ],
+          "participants": [
+            "Sleeve"
+          ],
+          "radius": "(D - 2*lip) / 2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            0.0,
+            0.0,
+            "recess"
+          ],
+          "body_names": [
+            "Seal"
+          ],
+          "height": "seal_h",
+          "id": 4,
+          "name": "SealPlug",
+          "operation": "new_body",
+          "param_names": [
+            "d6",
+            "d7"
+          ],
+          "radius": "(D - 2*lip) / 2",
+          "requested_body_names": [
+            "Seal"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            0.0,
+            0.0,
+            "recess + seal_h"
+          ],
+          "body_names": [
+            "Can"
+          ],
+          "height": "L - recess - seal_h - 0.1 mm",
+          "id": 5,
+          "name": "CanCore",
+          "operation": "new_body",
+          "param_names": [
+            "d8",
+            "d9"
+          ],
+          "radius": "(D - 2*lip) / 2",
+          "requested_body_names": [
+            "Can"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "centred": true,
+          "corner": [
+            0.0,
+            0.0,
+            "L - 0.1 mm"
+          ],
+          "height": "0.12",
+          "id": 6,
+          "length": "4",
+          "name": "VentScoreX",
+          "operation": "cut",
+          "param_names": [
+            "d10",
+            "d11",
+            "d12"
+          ],
+          "participants": [
+            "Can"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "0.2"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "centred": true,
+          "corner": [
+            0.0,
+            0.0,
+            "L - 0.1 mm"
+          ],
+          "height": "0.12",
+          "id": 7,
+          "length": "0.2",
+          "name": "VentScoreY",
+          "operation": "cut",
+          "param_names": [
+            "d13",
+            "d14",
+            "d15"
+          ],
+          "participants": [
+            "Can"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "4"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            "P/2",
+            0.0,
+            "-lead_len"
+          ],
+          "body_names": [
+            "LeadPos"
+          ],
+          "height": "lead_len + recess",
+          "id": 8,
+          "name": "LeadPositive",
+          "operation": "new_body",
+          "param_names": [
+            "d16",
+            "d17"
+          ],
+          "radius": "(dl) / 2",
+          "requested_body_names": [
+            "LeadPos"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            "-P/2",
+            0.0,
+            "-lead_len"
+          ],
+          "body_names": [
+            "LeadNeg"
+          ],
+          "height": "lead_len + recess",
+          "id": 9,
+          "name": "LeadNegative",
+          "operation": "new_body",
+          "param_names": [
+            "d18",
+            "d19"
+          ],
+          "radius": "(dl) / 2",
+          "requested_body_names": [
+            "LeadNeg"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    }
+  ]
+}

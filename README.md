@@ -8,7 +8,15 @@ A clamshell charging case, similar to an AirPods case, holds and charges the pai
 > Status: **concept / early mechanical**. The cell is modelled and rendered. All dimensions here
 > come from the reference photos until we take caliper measurements (see [Open questions](#open-questions)).
 
-![Battery render](render/out/battery_hero.png)
+![HCC cell, hero render](render/out/battery_hero.jpg)
+
+| Upright, as it will hang | Vent end macro | SolidCraft model |
+|---|---|---|
+| ![pillar](render/out/battery_pillar.jpg) | ![ends](render/out/battery_ends.jpg) | ![solidcraft](cad/battery/solidcraft_preview.png) |
+
+*Cycles renders of the parametric cell model, made on Chimera (RTX 3070, OptiX, 512 samples). The
+sleeve print is a procedural stand-in: polarity stripe, "+" marks, abstract small print and warning
+boxes. It is not a copy of the real label.*
 
 ---
 
@@ -286,10 +294,18 @@ This assumes about 3 charges a day from the case. Variant A is the realistic all
 ├── references/
 │   └── battery-photos/      # original HEIC + MOV live photos, JPEG previews
 ├── cad/
-│   └── battery/             # SolidCraft model of the HCC cell, STEP + STL exports
+│   └── battery/
+│       ├── hcc_cell.sc          # SolidCraft design (parametric)
+│       ├── hcc_cell.step        # all 5 bodies, for KiCad / mechanical CAD
+│       ├── hcc_cell.json        # the build as a SolidCraft command script (replayable)
+│       ├── export_meshes.json   # per-body STL export steps used by rebuild.sh
+│       ├── rebuild.sh           # change parameters, re-export STEP + meshes
+│       ├── solidcraft_preview.png
+│       └── mesh/                # Sleeve, Can, Seal, LeadPos, LeadNeg (.stl, 2 µm chord)
 ├── render/
-│   ├── battery_scene.py     # Blender (Cycles) scene, materials and lighting
-│   └── out/                 # rendered PNGs
+│   ├── battery_scene.py     # Blender (Cycles) scene: materials, label texture, lighting, 3 shots
+│   ├── chimera_render.sh    # push to Chimera, render on the GPU, pull results back
+│   └── out/                 # rendered JPEGs
 ├── hardware/
 │   ├── flex-led/            # LED wrap variants A and B (KiCad, coming)
 │   ├── top-board/           # nRF54 + mic + antenna
@@ -300,32 +316,65 @@ This assumes about 3 charges a day from the case. Variant A is the realistic all
 
 ## Toolchain and workflow
 
-- **CAD: SolidCraft** (MCP / CLI / `pip install solidcraft`). The cell model is parametric: body
-  diameter, length, lead pitch, lead diameter and lead length are design parameters. When caliper
-  numbers arrive, change the parameters and re-export.
-  Exports go to `cad/battery/` as `.step` (for KiCad and mechanical work) and `.stl` (for Blender).
-- **Rendering: Blender (Cycles).** `render/battery_scene.py` loads the STL, assigns materials
-  (printed PVC sleeve, aluminium can face, black rubber seal, tinned leads), sets up studio lighting
-  and renders. Run it locally:
+### CAD: SolidCraft
 
-  ```bash
-  blender -b -P render/battery_scene.py -- --samples 64 --out render/out/battery_hero.png
-  ```
+The cell is built from primitives, and every dimension is a parameter:
 
-  Heavy renders (high samples, animations, turntables) go to **Chimera**, the GPU render box
-  reachable as `ssh chimera`:
+| Parameter | Default | Meaning |
+|---|---|---|
+| `D` | 6.8 mm | sleeve outer diameter |
+| `L` | 40 mm | body length |
+| `lip` | 0.6 mm | how far the sleeve rolls over each end |
+| `recess` | 0.3 mm | depth of the rubber seal below the lead-end rim |
+| `seal_h` | 1.0 mm | rubber seal thickness |
+| `P` | 2.5 mm | lead pitch |
+| `dl` | 0.5 mm | lead diameter |
+| `lead_len` | 6 mm | lead length below the rim |
 
-  ```bash
-  rsync -a cad render chimera:~/pillars-of-creation/
-  ```
+Bodies: `Sleeve` (printed PVC, with the rolled lips), `Can` (aluminium, with a scored cross vent on the
+closed end), `Seal` (rubber), `LeadPos` (+X side, under the "+" stripe) and `LeadNeg`. Z is the cell
+axis, and the lead-end rim is at z = 0.
 
-  ```bash
-  ssh chimera 'cd ~/pillars-of-creation && blender -b -P render/battery_scene.py -- --samples 512 --gpu --out render/out/battery_hero.png'
-  ```
+The model was built and checked with the SolidCraft MCP. Its volume, 1443.77 mm³, matches the hand
+calculation, and it was test-rebuilt at Ø6.3 × 35 mm. When caliper numbers arrive:
 
-  ```bash
-  rsync -a chimera:~/pillars-of-creation/render/out/ render/out/
-  ```
+```bash
+cad/battery/rebuild.sh D=6.5 L=39.5 P=2.5
+```
+
+This rewrites `hcc_cell.sc`, `hcc_cell.step` and `mesh/*.stl`. Re-render afterwards. The render
+script reads the cell's size from the mesh, so the label texture and the framing follow it.
+
+### Rendering: Blender (Cycles)
+
+`render/battery_scene.py` imports the meshes, scales them to metres and shades them smooth by angle,
+then assigns materials:
+
+- **Sleeve:** a satin PVC with a clear coat and a procedural label image. The image is generated with
+  numpy and mapped cylindrically, so it fits any `D` and `L`.
+- **Can:** anisotropic aluminium with a micro-bump.
+- **Seal:** black rubber with sheen.
+- **Leads:** tinned wire.
+
+There are three shots: `hero` (lying on a textured dark mat, like the reference photos), `pillar`
+(upright over glossy black, the earring orientation) and `ends` (a macro of the vent end).
+
+Quick local preview (Apple M3, Metal):
+
+```bash
+blender -b -P render/battery_scene.py -- --shot hero --samples 32 --gpu --res 960x540 --out /tmp/hero.jpg
+```
+
+Final renders go to **Chimera**: Windows, RTX 3070, Blender 5.1 at
+`C:\Program Files\Blender Foundation\Blender 5.1\`, reachable as `ssh chimera`. The helper script
+copies the meshes and the scene script over with `scp`, renders each shot with OptiX and copies the
+JPEGs back into `render/out/`. All three shots at 512 samples take about 2 minutes:
+
+```bash
+render/chimera_render.sh 512 hero pillar ends
+```
+
+Add `--save-blend some.blend` to a `battery_scene.py` run to get a `.blend` to tweak by hand.
 
 - **Electronics:** KiCad (planned). It needs a flex stack-up, and a rigid-flex stack-up for the
   merged version.
