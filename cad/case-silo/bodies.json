@@ -9,17 +9,67 @@
    "Silo body": {
     "material": "alu_blast",
     "mesh": "mesh/caseSilo_Silo_body.stl",
-    "volume_mm3": 31938.29
+    "volume_mm3": 32207.38
    },
-   "Contact 1-": {
+   "Pogo 1 pin 1": {
     "material": "gold",
-    "mesh": "mesh/caseSilo_Contact_1-.stl",
-    "volume_mm3": 23.56
+    "mesh": "mesh/caseSilo_Pogo_1_pin_1.stl",
+    "volume_mm3": 2.04
    },
-   "Contact 2-": {
+   "Pogo 1 pin 1 plunger": {
     "material": "gold",
-    "mesh": "mesh/caseSilo_Contact_2-.stl",
-    "volume_mm3": 23.56
+    "mesh": "mesh/caseSilo_Pogo_1_pin_1_plunger.stl",
+    "volume_mm3": 0.11
+   },
+   "Pogo 1 pin 2": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Pogo_1_pin_2.stl",
+    "volume_mm3": 2.04
+   },
+   "Pogo 1 pin 2 plunger": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Pogo_1_pin_2_plunger.stl",
+    "volume_mm3": 0.11
+   },
+   "Pogo 1 pin 3": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Pogo_1_pin_3.stl",
+    "volume_mm3": 2.04
+   },
+   "Pogo 1 pin 3 plunger": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Pogo_1_pin_3_plunger.stl",
+    "volume_mm3": 0.11
+   },
+   "Pogo 2 pin 1": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Pogo_2_pin_1.stl",
+    "volume_mm3": 2.04
+   },
+   "Pogo 2 pin 1 plunger": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Pogo_2_pin_1_plunger.stl",
+    "volume_mm3": 0.11
+   },
+   "Pogo 2 pin 2": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Pogo_2_pin_2.stl",
+    "volume_mm3": 2.04
+   },
+   "Pogo 2 pin 2 plunger": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Pogo_2_pin_2_plunger.stl",
+    "volume_mm3": 0.11
+   },
+   "Pogo 2 pin 3": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Pogo_2_pin_3.stl",
+    "volume_mm3": 2.04
+   },
+   "Pogo 2 pin 3 plunger": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Pogo_2_pin_3_plunger.stl",
+    "volume_mm3": 0.11
    },
    "Light ring": {
     "material": "resin_clear",
@@ -29,17 +79,17 @@
    "Silo cap": {
     "material": "alu_gunmetal",
     "mesh": "mesh/caseSilo_Silo_cap.stl",
-    "volume_mm3": 13698.45
+    "volume_mm3": 14405.32
    },
-   "Contact 1+": {
-    "material": "gold",
-    "mesh": "mesh/caseSilo_Contact_1+.stl",
-    "volume_mm3": 23.56
+   "Press pad 1": {
+    "material": "tpu",
+    "mesh": "mesh/caseSilo_Press_pad_1.stl",
+    "volume_mm3": 76.34
    },
-   "Contact 2+": {
-    "material": "gold",
-    "mesh": "mesh/caseSilo_Contact_2+.stl",
-    "volume_mm3": 23.56
+   "Press pad 2": {
+    "material": "tpu",
+    "mesh": "mesh/caseSilo_Press_pad_2.stl",
+    "volume_mm3": 76.34
    },
    "Cap screw 1": {
     "material": "steel_black",
@@ -67,22 +117,22 @@
     "at": [
      -7.5,
      0,
-     7.0
+     7.3
     ]
    },
    {
     "at": [
      7.5,
      0,
-     7.0
+     7.3
     ]
    }
   ],
   "open": {
    "parts": [
     "Silo cap",
-    "Contact 1+",
-    "Contact 2+",
+    "Press pad 1",
+    "Press pad 2",
     "Cap screw 1",
     "Cap screw 2",
     "Cap screw 3"
@@ -91,13 +141,13 @@
    "pivot": [
     0,
     0,
-    46.0
+    46.3
    ],
    "angle_deg": 180,
    "translate": [
     38,
     0,
-    -29.0
+    -29.299999999999997
    ],
    "note": "cap lifted off, flipped and set down beside the body"
   }

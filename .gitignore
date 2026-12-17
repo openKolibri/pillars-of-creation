@@ -4,3 +4,4 @@ __pycache__/
 cad/pillar/mesh/
 cad/leverback/mesh/
 cad/case-*/mesh/
+cad/pillar-*/mesh/

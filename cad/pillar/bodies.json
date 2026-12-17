@@ -4,12 +4,17 @@
    "Bottom cap": {
     "material": "gold",
     "mesh": "mesh/pillar_Bottom_cap.stl",
-    "volume_mm3": 112.06
+    "volume_mm3": 83.85
    },
-   "Bottom magnet": {
-    "material": "magnet",
-    "mesh": "mesh/pillar_Bottom_magnet.stl",
-    "volume_mm3": 18.85
+   "Contact bush": {
+    "material": "resin_black",
+    "mesh": "mesh/pillar_Contact_bush.stl",
+    "volume_mm3": 2.19
+   },
+   "Contact pin": {
+    "material": "gold",
+    "mesh": "mesh/pillar_Contact_pin.stl",
+    "volume_mm3": 0.92
    },
    "Bottom board": {
     "material": "pcb",
@@ -34,17 +39,17 @@
    "Glass tube": {
     "material": "glass_frosted",
     "mesh": "mesh/pillar_Glass_tube.stl",
-    "volume_mm3": 594.15
+    "volume_mm3": 534.07
    },
    "Cell": {
     "material": "cell",
     "mesh": "mesh/pillar_Cell.stl",
-    "volume_mm3": 1452.67
+    "volume_mm3": 1260.96
    },
    "LED flex": {
     "material": "flex",
     "mesh": "mesh/pillar_LED_flex.stl",
-    "volume_mm3": 104.35
+    "volume_mm3": 94.84
    },
    "Bail": {
     "material": "steel_bright",
@@ -61,15 +66,15 @@
    "leverback_origin": [
     0,
     0,
-    52.837500000000006
+    48.337500000000006
    ],
    "leverback_rotate_x_deg": 90,
-   "led_radius": 3.52,
+   "led_radius": 3.37,
    "led_z": [
-    5.2,
-    43.2
+    3.4,
+    39.4
    ],
-   "length": 48.5,
+   "length": 44.0,
    "od": 9.0
   }
  }

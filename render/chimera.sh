@@ -13,7 +13,7 @@ BLENDER='"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"'
 PREFIX=""; [ "$SCRIPT" = battery_scene.py ] && PREFIX="battery_"
 
 ssh "$HOST" "if not exist pillars-of-creation\\render\\out mkdir pillars-of-creation\\render\\out"
-tar czf - --exclude='*.sc' --exclude='*.step' cad/*/mesh cad/*/bodies.json render/*.py | ssh "$HOST" "cd pillars-of-creation && tar xzf -"
+tar czf - --exclude='*.sc' --exclude='*.step' cad/*/mesh cad/*/bodies.json hardware/flex-led/layouts/*.json render/*.py | ssh "$HOST" "cd pillars-of-creation && tar xzf -"
 
 cmd="cd pillars-of-creation"
 for s in "$@"; do

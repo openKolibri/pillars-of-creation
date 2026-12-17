@@ -16,6 +16,7 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAD = os.path.join(os.path.dirname(HERE), "cad")
+LAYOUTS = os.path.join(os.path.dirname(HERE), "hardware", "flex-led", "layouts")
 MM = 0.001
 LIGHT_SCALE = 0.07
 
@@ -140,7 +141,7 @@ def material(tag):
     elif tag == "resin_clear":
         m, b = bsdf_mat(tag, (0.92, 0.96, 1.0), 0.0, 0.2, **{"Transmission Weight": 1.0, "IOR": 1.5})
     elif tag == "light_glow":
-        m, b = bsdf_mat(tag, (0.9, 0.96, 1.0), 0.0, 0.3, **{"Transmission Weight": 0.6, "Emission Color": (0.25, 0.9, 0.85, 1), "Emission Strength": 2.2})
+        m, b = bsdf_mat(tag, (0.9, 0.96, 1.0), 0.0, 0.3, **{"Transmission Weight": 0.6, "Emission Color": (0.25, 0.9, 0.85, 1), "Emission Strength": 1.0})
     elif tag == "fdm_asa":
         m, b = bsdf_mat(tag, (0.07, 0.075, 0.08), 0.0, 0.62)
         bump(m, b, node="ShaderNodeTexWave", strength=0.25, distance=0.00004, setup=layer_lines)
@@ -152,6 +153,15 @@ def material(tag):
         m, b = bsdf_mat(tag, (0.55, 0.28, 0.04), 0.0, 0.3, **{"Coat Weight": 0.5})
     elif tag == "pcb":
         m, b = bsdf_mat(tag, (0.02, 0.06, 0.035), 0.0, 0.4)
+    elif tag == "ti_dark":
+        m, b = bsdf_mat(tag, (0.2, 0.19, 0.18), 1.0, 0.3, Anisotropic=0.4)
+        bump(m, b, strength=0.05, setup=noise_setup(6000))
+    elif tag == "fr4":
+        m, b = bsdf_mat(tag, (0.55, 0.5, 0.25), 0.0, 0.45, **{"Transmission Weight": 0.3})
+    elif tag == "pcb_black":
+        m, b = bsdf_mat(tag, (0.012, 0.012, 0.014), 0.0, 0.32, **{"Coat Weight": 0.4})
+    elif tag == "chip":
+        m, b = bsdf_mat(tag, (0.04, 0.04, 0.045), 0.0, 0.5)
     elif tag == "cell":
         m, b = bsdf_mat(tag, (0.8, 0.85, 0.2), 0.0, 0.35)
     elif tag == "led":
@@ -260,52 +270,165 @@ def nebula(u, v):
     return stops[-1][1]
 
 
-def leds(frame, M, power=6.0, around=16, along=15, palette=nebula, seed=0.0):
-    """Variant A: 16 x 15 charlieplexed 0201s on the flex wrap, as one mesh with colour attributes."""
-    r = frame["led_radius"]
-    z0, z1 = frame["led_z"]
-    me = bpy.data.meshes.new("LEDs")
+def led_mesh(items, M, name="LEDs"):
+    """items: (centre, outward normal, tangent, colour, power) in mm. One mesh, colour per face."""
+    me = bpy.data.meshes.new(name)
     bm = bmesh.new()
-    pows = []
-    for j in range(along):
-        z = z0 + (z1 - z0) * j / (along - 1)
-        for i in range(around):
-            a = 2 * math.pi * (i + 0.5 * (j % 2)) / around
-            c = Vector((math.cos(a), math.sin(a), 0))
-            t = Vector((-math.sin(a), math.cos(a), 0))
-            res = bmesh.ops.create_cube(bm, size=1.0)
-            vs = res["verts"]
-            S = Matrix.Diagonal((0.25, 0.6, 0.3, 1))      # thickness (radial), length (tangent), width (axial)
-            rot = Matrix((c, t, (0, 0, 1))).transposed().to_4x4()
-            loc = Matrix.Translation((c * (r + 0.125)) + Vector((0, 0, z)))
-            bmesh.ops.transform(bm, matrix=loc @ rot @ S, verts=vs)
-            pows.append(0.55 + 0.45 * (0.5 + 0.5 * math.sin(i * 2.3 + j * 1.7 + seed)))
+    S = Matrix.Diagonal((0.25, 0.6, 0.3, 1))      # thickness (normal), length (tangent), width (axial)
+    for c, nrm, tan, _, _ in items:
+        vs = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+        rot = Matrix((nrm, tan, nrm.cross(tan))).transposed().to_4x4()
+        bmesh.ops.transform(bm, matrix=Matrix.Translation(c) @ rot @ S, verts=vs)
     bm.to_mesh(me)
     bm.free()
     ca = me.color_attributes.new("led", "FLOAT_COLOR", "FACE")
     pa = me.attributes.new("led_power", "FLOAT", "FACE")
-    for k, poly in enumerate(me.polygons):
-        led = k // 6
-        col = palette((led % around) / around, (led // around) / (along - 1))
+    for k in range(len(me.polygons)):
+        _, _, _, col, pw = items[k // 6]
         ca.data[k].color = (*col, 1)
-        pa.data[k].value = power * pows[led]
+        pa.data[k].value = pw
     me.transform(Matrix.Scale(MM, 4))
-    ob = bpy.data.objects.new("LEDs", me)
+    ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
     ob.matrix_world = M
     ob.data.materials.append(material("led"))
     return ob
 
 
-def pillar(M, bail=False, lit=True, power=6.0, seed=0.0, explode=None):
+def flicker(i, j, seed):
+    return 0.55 + 0.45 * (0.5 + 0.5 * math.sin(i * 2.3 + j * 1.7 + seed))
+
+
+def leds(frame, M, power=6.0, around=16, along=15, palette=nebula, seed=0.0):
+    """Variant A on the round flex wrap: 16 x 15 charlieplexed 0201s."""
+    r = frame["led_radius"]
+    z0, z1 = frame["led_z"]
+    items = []
+    for j in range(along):
+        z = z0 + (z1 - z0) * j / (along - 1)
+        for i in range(around):
+            a = 2 * math.pi * (i + 0.5 * (j % 2)) / around
+            c = Vector((math.cos(a), math.sin(a), 0))
+            items.append((c * (r + 0.125) + Vector((0, 0, z)), c, Vector((-c.y, c.x, 0)),
+                          palette(i / around, j / (along - 1)), power * flicker(i, j, seed)))
+    return led_mesh(items, M)
+
+
+def facet_leds(frame, M, power=6.0, seed=0.0, board_M=None, palette=nebula):
+    """LEDs on the outer face of every rigid board: cols x rows per face. board_M(k) overrides the fold."""
+    n, cols, rows = frame["sides"], frame["led_cols"], frame["led_rows"]
+    ap, bw = frame["led_apothem"], frame["board_w"]
+    z0, z1 = frame["led_z"]
+    obs = []
+    for k in range(n):
+        items = []
+        for j in range(rows):
+            z = z0 + (z1 - z0) * j / (rows - 1)
+            for i in range(cols):
+                y = (i - (cols - 1) / 2) * (bw - 1.0) / max(cols - 1, 1)
+                items.append((Vector((ap + 0.125, y, z)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+                              palette((k * cols + i) / (n * cols), j / (rows - 1)), power * flicker(k * cols + i, j, seed)))
+        bm_ = board_M(k) if board_M else R("Z", k * 360 / n)
+        obs.append(led_mesh(items, M @ bm_, f"LEDs {k + 1}"))
+    return obs
+
+
+def load_layout(name):
+    with open(os.path.join(LAYOUTS, name + ".json")) as f:
+        return json.load(f)
+
+
+OFF = (0.72, 0.7, 0.64)          # unlit 0201: white diffuser package
+
+
+def pattern_power(e, d, pattern, power, seed):
+    """Brightness of one LED for a still frame. 'glow': everything on (dim in reality, see docs);
+    'wave': a rising helical band plus sparks, the sparse kind of frame a charlieplex shows brightest."""
+    z0, z1 = d["field_z"]
+    v = (e["y"] - z0) / (z1 - z0)
+    if pattern == "glow":
+        return power * flicker(e["line"], e["ring"], seed)
+    a = e["line"] / d["pins"]
+    band = math.exp(-(((v - 0.55 - 0.18 * math.sin(2 * math.pi * a + seed)) / 0.07) ** 2))
+    spark = 1.0 if (math.sin(e["line"] * 12.9898 + e["ring"] * 78.233 + seed * 3.1) * 43758.5453) % 1.0 > 0.94 else 0.0
+    return power * max(band, 0.7 * spark)
+
+
+def layout_leds(name, M, power=6.0, seed=0.0, pattern="glow", flat=False, palette=nebula):
+    """Place every 0201 of a charlieplex layout from hardware/flex-led/layouts/<name>.json."""
+    d = load_layout(name)
+    fr = d["frame"]
+    z0, z1 = d["field_z"]
+    items = []
+    for e in d["leds"]:
+        z = e["y"]
+        if flat:
+            c, nrm = Vector((e["x"] - d["flex_width"] / 2, -0.06 - 0.125, z)), Vector((0, -1, 0))
+        elif d["design"] == "round":
+            r = fr["led_radius"]
+            a = e["x"] / r
+            nrm = Vector((math.cos(a), math.sin(a), 0))
+            c = nrm * (r + 0.125) + Vector((0, 0, z))
+        else:
+            ang = 2 * math.pi * e["face"] / fr["sides"]
+            ca, sa = math.cos(ang), math.sin(ang)
+            ap, u = fr["led_apothem"] + 0.125, e["u"]
+            c = Vector((ap * ca - u * sa, ap * sa + u * ca, z))
+            nrm = Vector((ca, sa, 0))
+        pw = pattern_power(e, d, pattern, power, seed)
+        col = palette(e["x"] / d["flex_width"], (z - z0) / (z1 - z0)) if pw > 0.01 else OFF
+        items.append((c, nrm, Vector((0, 0, 1)), col, pw))
+    return led_mesh(items, M, name)
+
+
+PILLARS = {"round": ("pillar", "pillar"), "square": ("pillar-square", "pillarSquare"), "hex": ("pillar-hex", "pillarHex")}
+
+
+def pillar(M, bail=False, lit=True, power=6.0, seed=0.0, explode=None, kind="round", pattern="glow", layout=None):
+    folder, key = PILLARS[kind]
     skip = () if bail else ("Bail", "Bail magnet")
     part_M = (lambda n: T(explode.get(n, (0, 0, 0)))) if explode else None
-    obs, data = design("pillar", "pillar", M, skip=skip, part_M=part_M)
+    obs, data = design(folder, key, M, skip=skip, part_M=part_M)
     frame = data["frame"]
     if lit:
         lm = M @ T(explode.get("LED flex", (0, 0, 0))) if explode else M
-        obs.append(leds(frame, lm, power=power, seed=seed))
+        obs.append(layout_leds(layout or kind + "_n24", lm, power=power, seed=seed, pattern=pattern))
     return obs, frame
+
+
+def unfold_M(frame, x0=0.0):
+    """Board k laid flat in a row, outer face towards -Y, as the rigid-flex panel comes from JLC."""
+    n = frame["sides"]
+    pitch = frame["flex_w"]
+    mid = frame["board_apothem"] + frame["board_t"] / 2
+    return lambda k: T((x0 + k * pitch - (n - 1) * pitch / 2, mid, 0)) @ R("Z", -90) @ R("Z", -k * 360 / n), pitch
+
+
+def panel(kind, M, power=5.0, seed=0.0, back=False, pattern="glow"):
+    """The flex of a faceted pillar laid flat as it comes from JLC: one sheet, FR4 stiffeners behind each face,
+    radio parts in the zone above the LED field. back=True turns it round to show the stiffener side."""
+    folder, key = PILLARS[kind]
+    data = manifest(folder)[key]
+    frame = data["frame"]
+    bmf, pitch = unfold_M(frame)
+    n = frame["sides"]
+    if back:
+        M = M @ R("Z", 180)
+    idx = {b: k for k, b in enumerate(frame["boards"])}
+    idx.update(frame["attach"])
+    skip = [b for b in data["bodies"] if b not in idx]
+    obs, _ = design(folder, key, M, skip=skip, part_M=lambda nme: bmf(idx[nme]))
+    obs.append(layout_leds(kind + "_n24", M, power=power, seed=seed, pattern=pattern, flat=True))
+    z0, z1 = frame["board_z"]
+    mesh = bpy.data.meshes.new("Flex sheet")
+    bm = bmesh.new()
+    vs = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((0, -0.06 + 0.06 - 0.06, (z0 + z1) / 2)) @ Matrix.Diagonal((n * pitch, 0.12, z1 - z0, 1)), verts=vs)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.transform(Matrix.Scale(MM, 4))
+    obs.append(place("Flex sheet", mesh, material("flex"), M))
+    return obs
 
 
 def leverback(M):
@@ -368,6 +491,7 @@ def gloss_floor(z=0.0, size=3.0):
 
 
 def bounds(objs):
+    bpy.context.view_layer.update()
     pts = [o.matrix_world @ Vector(c) for o in objs if o.type == "MESH" for c in o.bound_box]
     lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
     hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
@@ -409,12 +533,13 @@ def industrial(tone=0.16):
 
 
 # --------------------------------------------------------------------------- shots
-def shot_earring():
+def shot_earring(kind="round"):
     """The pair hanging from their leverbacks, lit."""
     objs = []
-    for k, (x, turn, seed) in enumerate([(-7.5, 25, 0.0), (7.5, -35, 2.1)]):
+    sep = 7.5 if kind == "round" else 8.5
+    for k, (x, turn, seed) in enumerate([(-sep, 25, 0.0), (sep, -35, 2.1)]):
         M = T((x, 0, 6)) @ R("Z", turn)
-        o, frame = pillar(M, bail=True, power=7.0, seed=seed)
+        o, frame = pillar(M, bail=True, power=7.0, seed=seed, kind=kind)
         objs += o
         objs += leverback(M @ T(frame["leverback_origin"]) @ R("X", frame["leverback_rotate_x_deg"]))
     studio_dark()
@@ -429,7 +554,7 @@ def shot_earring():
 
 def shot_exploded():
     """One earring pulled apart along its axis, glass set to the side."""
-    ex = {"Bottom cap": (0, 0, -16), "Bottom magnet": (0, 0, -10), "Bottom board": (0, 0, -5),
+    ex = {"Bottom cap": (0, 0, -16), "Contact bush": (0, 0, -12), "Contact pin": (0, 0, -9), "Bottom board": (0, 0, -5),
           "Top board": (0, 0, 5), "Top magnet": (0, 0, 10), "Top cap": (0, 0, 16),
           "Bail": (0, 0, 24), "Bail magnet": (0, 0, 20), "Glass tube": (15, 0, 0)}
     M = T((0, 0, 20)) @ R("Z", -30)
@@ -437,7 +562,7 @@ def shot_exploded():
     objs += leverback(M @ T((0, 0, 24)) @ T(frame["leverback_origin"]) @ R("X", frame["leverback_rotate_x_deg"]))
     studio_dark()
     res = (1200, 1600)
-    cam, c, d = camera_fit(objs, yaw=25, pitch=10, lens=85, res=res, margin=1.08)
+    cam, c, d = camera_fit(objs, yaw=25, pitch=10, lens=85, res=res, margin=1.45)
     area("Key", c + Vector((-0.14, -0.16, 0.1)), c, 20, 0.2)
     area("Rim", c + Vector((0.12, 0.12, 0.05)), c, 25, 0.03, 0.2, color=(0.8, 0.9, 1.0))
     area("Fill", c + Vector((0.16, -0.1, -0.02)), c, 5, 0.2)
@@ -499,8 +624,86 @@ def shot_cases():
     return res
 
 
+def shot_lineup():
+    """Round flex wrap, square and hexagonal rigid-flex pillars side by side, lit, on their leverbacks."""
+    objs = []
+    for x, kind, turn, seed in [(-15, "round", 0, 0.0), (0, "square", 30, 1.3), (15, "hex", 15, 2.6)]:
+        M = T((x, 0, 6)) @ R("Z", turn)
+        o, frame = pillar(M, bail=True, power=9.0, seed=seed, kind=kind, pattern="wave")
+        objs += o
+        objs += leverback(M @ T(frame["leverback_origin"]) @ R("X", frame["leverback_rotate_x_deg"]))
+    studio_dark()
+    res = (1800, 1500)
+    cam, c, d = camera_fit(objs, yaw=6, pitch=6, lens=100, res=res, margin=1.0, fstop=16)
+    area("Key", c + Vector((-0.14, -0.16, 0.1)), c, 18, 0.2)
+    area("Rim L", c + Vector((-0.12, 0.1, 0.02)), c, 30, 0.02, 0.15, color=(0.7, 0.85, 1.0))
+    area("Rim R", c + Vector((0.12, 0.1, 0.02)), c, 30, 0.02, 0.15, color=(1.0, 0.8, 0.6))
+    return res
+
+
+def shot_unfold():
+    """Square and hex: the assembled pillar beside its rigid-flex panel laid flat."""
+    objs = []
+    for kind, x0, xp in [("square", -40, -18), ("hex", 40, 17)]:
+        o, _ = pillar(T((x0, 0, 0)) @ R("Z", -20), bail=True, power=5.0, kind=kind)
+        objs += o
+        objs += panel(kind, T((xp, 0, 0)), power=5.0, seed=0.7, back=(kind == "hex"))
+    studio_dark()
+    res = (2200, 1300)
+    cam, c, d = camera_fit(objs, yaw=0, pitch=12, lens=85, res=res, margin=1.04, fstop=16)
+    area("Key", c + Vector((-0.2, -0.25, 0.15)), c, 40, 0.3)
+    area("Rim", c + Vector((0.2, 0.2, 0.08)), c, 30, 0.04, 0.3, color=(0.8, 0.9, 1.0))
+    area("Fill", c + Vector((0.25, -0.15, 0.0)), c, 8, 0.3)
+    return res
+
+
+def dots(name, pts, r, h, mat, M):
+    """Many small discs (pads, vias) as one mesh; pts in mm on the flat flex, facing -Y."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    for (x, z) in pts:
+        res = bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=r, radius2=r, depth=h)
+        bmesh.ops.transform(bm, matrix=Matrix.Translation((x, -0.06 - h / 2, z)) @ Matrix.Rotation(math.pi / 2, 4, "X"), verts=res["verts"])
+    bm.to_mesh(me)
+    bm.free()
+    me.transform(Matrix.Scale(MM, 4))
+    return place(name, me, material(mat), M)
+
+
+def shot_macro(name="round_n30"):
+    """The densest layout laid flat: 0201s on their lines, a cathode via beside each, gold tie vias on the helix."""
+    d = load_layout(name)
+    W, (z0, z1) = d["flex_width"], d["field_z"]
+    M = Matrix()
+    objs = [layout_leds(name, M, power=7.0, seed=1.1, pattern="wave", flat=True)]
+    off = W / 2
+    objs.append(dots("Cathode vias", [(e["x"] - off + 0.3, e["y"] - 0.22) for e in d["leds"]], 0.1, 0.02, "gold", M))
+    objs.append(dots("Pads", [(e["x"] - off, e["y"] + sg * 0.27) for e in d["leds"] for sg in (-1, 1)], 0.16, 0.015, "gold", M))
+    objs.append(dots("Tie vias", [(v["x"] - off, v["y"]) for v in d["vias"]], 0.2, 0.03, "gold", M))
+    me = bpy.data.meshes.new("Flex sheet")
+    bm = bmesh.new()
+    vs = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((0, 0, (z0 + z1) / 2)) @ Matrix.Diagonal((W + 2, 0.12, z1 - z0 + 4, 1)), verts=vs)
+    bm.to_mesh(me)
+    bm.free()
+    me.transform(Matrix.Scale(MM, 4))
+    sheet = place("Flex sheet", me, material("flex"), M)
+    studio_dark()
+    res = (2000, 1300)
+    focus = Vector((-0.002, 0, (z0 + 0.42 * (z1 - z0)) * MM))
+    cam, c, dist = camera_fit([sheet], yaw=-22, pitch=20, lens=100, res=res, margin=0.5, fstop=16, aim=focus)
+    area("Key", c + Vector((-0.06, -0.08, 0.06)), c, 1.2, 0.1)
+    area("Grazing", c + Vector((0.09, -0.02, -0.01)), c, 2.0, 0.02, 0.1, color=(1.0, 0.85, 0.7))
+    return res
+
+
 SHOTS = {
     "earring": shot_earring,
+    "macro": shot_macro,
+    "earring_square": lambda: shot_earring("square"),
+    "earring_hex": lambda: shot_earring("hex"),
+    "lineup": shot_lineup,
+    "unfold": shot_unfold,
     "exploded": shot_exploded,
     "case_fuse": lambda: shot_case("case-fuse", "caseFuse", yaw=-28, pitch=38),
     "case_silo": lambda: shot_case("case-silo", "caseSilo", yaw=-20, pitch=28),

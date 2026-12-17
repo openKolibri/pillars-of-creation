@@ -1,67 +1,70 @@
-# Electronics, revision 2
+# Electronics, revision 3
 
-This revision changes four things:
+Changes since revision 2:
 
-- Magnets at **both ends**, which double as the **charge contacts**.
-- A **hall sensor**.
-- Charging, protection and **coulomb counting**.
-- Everything is built at **JLCPCB**: 6-layer rigid boards and their assembly service.
+- A **single magnet, in the top cap only**. It is the breakaway to the bail on the ear wire.
+- Charging by **pogo pins in the case**, landing on a centre pin and a ring on the bottom tip. The
+  bottom magnet is gone, with all its risks.
+- The cell is now known: **HCC6538**, LiCoO₂, 3.7 V nominal, **80 mAh**, 6.5 × 38 mm, 2.8 g.
 
-It replaces the bottom-tip pogo pads from revision 1.
+Unchanged: the hall sensor, charging, protection and coulomb counting, and everything is built at
+**JLCPCB** (6-layer rigid boards, 2- or 4-layer FPC, and their assembly service).
 
 > Parts marked *verify* have not been checked against a current datasheet or LCSC stock. Check them
 > before layout.
 
 ---
 
-## 1. Magnetic end caps as charge contacts
+## 1. Top magnet, bottom pogo contacts
 
 ```
-          bail on the ear wire (magnet in a steel cup, S face down)
+          bail on the ear wire (magnet in a steel cup)
           ─────────────────────────────
-   ┌────── top cap, gold over brass  = CHG+  (N face out) ──────┐
-   │ magnet behind a 0.25 mm floor │ top board │ glass tube      │
-   │                         cell + LED flex wrap                │
-   │ magnet behind a 0.25 mm floor │ bottom board                │
-   └────── bottom cap, gold over brass = CHG−  (S face out) ─────┘
+   ┌────── top cap, gold over brass, magnet behind a 0.25 mm floor ──────┐
+   │ top board (radio, hall, mic 1)      │ glass tube                   │
+   │                         cell + LED flex wrap                       │
+   │ bottom board (PMIC, protector, gauge, mic 2)                       │
+   └─── bottom cap ring = GND  ◯  centre pin = CHG+ (in a resin bush) ───┘
+                 ▲ pogo (GND)    ▲ pogo (CHG+)    ▲ pogo (GND)        case well floor
 ```
 
-**Construction**
+**Top cap.** Turned brass with gold over palladium (nickel-free). A Ø4 × 1.5 N52 magnet is glued
+behind a 0.25 mm floor, after reflow, since N52 starts to lose strength at about 80 °C. Use N42SH
+if it must go in earlier. The cap is no longer a contact, so it can be bonded to the glass with no
+electrical joint.
 
-- Each end cap is turned **brass, plated gold over palladium (nickel-free)**. The cap is the
-  electrical contact. A Ø4 × 1.5 mm N52 disc magnet is glued inside it, behind a 0.25 mm floor.
-  Brass does not block the field, so the magnet pulls through the floor, and the only thing the skin,
-  the case or the bail ever touches is the gold cap.
-- Each cap is soldered to a ring pad on its board **before** the magnet goes in. N52 starts to lose
-  strength at about 80 °C, so the magnet must never see reflow. If the magnet has to go in before
-  soldering, use an N42SH grade, which is rated to 150 °C.
-- Charging needs only tens of mA, so the resistance through brass and gold is negligible.
+**Bottom tip, the charge contacts.**
 
-**Polarity keying.** The **top cap shows N** and the **bottom cap shows S**. The case presents S at
-the top contact and N at the bottom contact. A pillar put in the wrong way round is pushed out by the
-magnets, so it physically cannot charge reversed. The bail on the ear wire presents S, so it only
-grips the top cap.
+| Part | Detail |
+|---|---|
+| **Ring = GND** | The bottom cap itself: brass + Pd + hard Au. Soldered to a ring pad on the bottom board's underside |
+| **Centre pin = CHG+** | Ø1.4 turned brass pin, hard gold, pressed into a Ø2.6 resin/LCP bush in the cap floor. Its head sits flush with the tip, recessed 0.05 mm. It is soldered to the centre pad on the bottom board |
+| **Rotation** | Concentric, so the earring charges at any angle. The case uses **3 pogo pins per well**: one centre (CHG+) and two at r = 2.7 mm on the ring (GND, redundant) |
+| **Hold-down** | Upright wells (silo, rail): gravity plus a TPU press pad in the lid. Horizontal wells (fuse block): a Ø3 × 3 seating magnet in the tray, under the top magnet and 1 mm towards the pins, so its pull has a component that seats the pillar onto them |
+| **Pogo force** | Use low-force pins, about 20 to 30 gf each (Mill-Max 0906/0908 class, *verify*). Three pins come to about 0.6 to 0.9 N, which the lid pad or seating magnet must beat |
 
-As a bonus, the top of one earring sticks to the bottom of the other, so the pair snaps together in a
-pocket. That is electrically harmless: the contacts are a charger input, not the cell (see below).
-
-**The contacts never carry the battery voltage.** This matters because the ear wire touches skin and
-is connected through the bail to CHG+.
+**The contacts never carry the battery voltage.** The centre pin is a charger input behind blocking,
+never the cell.
 
 | Block | Part (example) | Why |
 |---|---|---|
-| ESD on each contact | 0201 TVS, 5 V working | The caps are fully exposed |
-| Reverse and over-voltage blocking | Load switch with reverse blocking, or a back-to-back P-FET pair, in front of the PMIC's VBUS | No cell voltage can reach the caps, even with a fault |
-| Bias when idle | ~1 MΩ pulldown, no detect pulses | 0 V between the caps while worn, so sweat cannot cause electrolysis or corrosion |
-| Input filter | Ferrite + 1 µF | Contact bounce as the magnet snaps on |
+| ESD on the centre pin | 0201 TVS, 5 V working | The pin is exposed on the tip |
+| Reverse and over-voltage blocking | Load switch with reverse blocking, or a back-to-back P-FET pair, in front of the PMIC's VBUS | No cell voltage can reach the tip, even with a fault |
+| Bias when idle | ~1 MΩ pulldown | 0 V between pin and ring while worn, so sweat cannot cause electrolysis between them |
+| Input filter | Ferrite + 1 µF | Pogo bounce as the earring drops in |
 
-**Bottom magnet trade-off.** An exposed magnet on the bottom of the earring will stick to steel (a
-seat-belt buckle, a keyring), pick up iron dust, and can pull the earring off its breakaway.
+**What dropping the bottom magnet costs.**
 
-- Option A (as above): magnets at both ends. Gives polarity keying and self-alignment.
-- Option B: the bottom cap is gold-plated **steel** with no magnet, and the magnet lives only in the
-  case. Less stray grip, but no repelling key.
-- The models use option A, as you asked. Prototype both and compare.
+- **Polarity keying.** A pillar dropped in upside down lays its gold top cap across the centre and
+  ring pins and **shorts the well's output**. The case must handle it: each well's 5 V comes through
+  a current-limited load switch with fault reporting. The case MCU sees the short, keeps that well
+  off, and blinks "flip it". Nothing reaches the earring, whose own input is blocked anyway. To
+  avoid even that, the top cap's end face can carry a thin hard-anodised or DLC insulating coat. The
+  bail's magnetic grip doesn't care.
+- **Self-alignment.** The press pad and the well bore take over.
+
+What you gain: nothing on the earring grabs steel, the hall sensor sees only one magnet, there is
+0.4 g less mass, and the bottom board moves 1.8 mm closer to the tip.
 
 ## 2. Hall sensors
 
@@ -74,7 +77,7 @@ range) at the edge of the top board.
     an "earring lost" alert.
   - the **case lid magnet** approaching. On "lid opened" the earring wakes and advertises.
   - an optional "magic wand" gesture with a magnetic ring.
-- **Risk:** the Ø4 N52 magnet is about 2 to 3 mm away and could saturate the sensor. Simulate the
+- **Risk:** the single Ø4 N52 magnet is about 2 to 3 mm away and could saturate the sensor. Simulate the
   field with magpylib first, then place the sensor where its own field is below about 100 mT; the
   edge of the board, off-axis, is best. The A2 range variant is chosen for this headroom.
 - The PMIC already reports VBUS, so in-case detection does not need the hall sensor.
@@ -86,16 +89,15 @@ case MCU, which turns the charge rails on or off and shows the charge level.
 
 | Function | Baseline | Alternative |
 |---|---|---|
-| Charger + rails | **nPM1300** (WLCSP 3.1 × 2.4): CC/CV charger from 32 mA, 2 bucks, 2 LDO/load switches, NTC input, ship mode, VBUS current limit | **nPM1304** *verify*: made for small cells, charges from about 4 mA, a better match for a 30 to 80 mAh cell |
+| Charger + rails | **nPM1300** (WLCSP 3.1 × 2.4): CC/CV charger from 32 mA, 2 bucks, 2 LDO/load switches, NTC input, ship mode, VBUS current limit | **nPM1304** *verify*: made for small cells, charges from about 4 mA, a alternative for slow charging of the 80 mAh cell |
 | Fuel gauge | nPM1300 ADC (V, I, T) with the **nRF Fuel Gauge** library, which integrates current through a battery model | **MAX17262** *verify*: ModelGauge m5 EZ, true coulomb counter, **internal sense resistor**, about 5 µA, WLP. Use it if the nPM gauge is not good enough at this tiny capacity |
 | Secondary protection | Single-cell protector IC (over/under-voltage, over-current, short) plus a dual common-drain N-FET in CSP, placed right at the cell leads. Examples: TI BQ2970 family, ABLIC S-82xx family *verify* | — |
 | Temperature | 0201 NTC on the flex, pressed against the cell can, into the PMIC's NTC pin. Charge only from 0 to 45 °C | — |
 
-**Charge current:** start at 0.5C, about 25 mA for a 50 mAh cell. That is below the nPM1300's 32 mA
-minimum, which is another reason to prefer the nPM1304.
-
-**Before choosing:** run a capacity test and find the datasheet for the HCC cell, including whether it
-is graphite or LTO, its maximum charge voltage and its maximum charge current.
+**Charge current:** HCC6538, 80 mAh LiCoO₂, so 0.5C is **40 mA**. That is above the nPM1300's 32 mA
+minimum, so the nPM1300 works; the nPM1304 stays an option for a gentler 0.2C trickle. Charge to 4.20 V.
+Still check the seller's spec sheet for the maximum charge current and cycle life, and run a capacity
+test (CC 0.2C to 3.0 V) on a few cells from the batch.
 
 ## 4. Building at JLCPCB
 
@@ -104,15 +106,15 @@ is graphite or LTO, its maximum charge voltage and its maximum charge current.
 | Top and bottom boards | **6-layer, 0.8 mm, via-in-pad (resin filled, capped)**. JLC includes via-in-pad on 6-layer and up | The nRF54L15 WLCSP ball pitch must fall within JLC's minimum BGA pitch and pad size *verify*. The QFN48 (6 × 6) does not fit a Ø7.6 mm board |
 | Board size | Ø7.6 mm rounds are below JLC's minimum for assembly | Panelise: put top and bottom boards in one array with rails, tabs and mouse bites. Keep parts ≥ 0.5 mm from the breakaway tabs |
 | Assembly | Two-sided assembly. JLC places 0201 parts | Large parts on one side if possible, to save the second-side fee |
-| LED flex wrap | JLC FPC, 2-layer, ~0.11 mm, assembled at JLC (0201 or 1010), PI stiffener under the end tails | Bend radius 3.4 mm over the cell: no vias or parts in the bend lines of the end tails |
-| Flex to board joint | First spin: solder tails to edge pads (hot-bar or hand). Later: rigid-flex | Check that JLC offers rigid-flex in this stack-up *verify* |
+| LED flex wrap | JLC FPC, 2-layer (4 if needed), ~0.11 mm, assembled at JLC (0201 or 1010). Stiffeners: FR4 0.1 to 1.6, PI 0.1 to 0.25, steel 0.1 to 0.3 mm. Use FR4 or PI near the magnet and hall sensor: JLC itself says no steel stiffener over hall sensors | Bend radius 3.25 mm over the cell: no vias or parts in the bend lines of the end tails. Dense charlieplex layout in [led-capacity.md](led-capacity.md) |
+| Flex to board joint | Solder tails to edge pads (hot-bar or hand) | JLC does **not** make rigid-flex (checked); stiffened FPC + rigid boards is the route |
 | Parts | Check LCSC stock: nRF54L15-CAAA, nPM1300/1304, TMAG5273A2, T5838/T5848, protector + FET, 32 MHz crystal (1.6 × 1.2) | Use JLC global sourcing or consigned parts for anything not stocked |
 
 ## Updated block diagram
 
 ```mermaid
 flowchart TB
-  subgraph TOPCAP["Top cap = CHG+ (gold brass, N52 behind floor, N out)"]
+  subgraph TOPCAP["Top cap (gold brass, N52 behind floor): breakaway only"]
   end
   subgraph TOP["Top board, 6L Ø7.6"]
     NRF[nRF54L15 WLCSP]
@@ -132,15 +134,14 @@ flowchart TB
     PROT[Protector + dual FET]
     MIC2[PDM mic 2]
   end
-  BOTCAP["Bottom cap = CHG− (gold brass, N52 behind floor, S out)"]
-  CELL[(HCC cell)]
-  TOPCAP -- CHG+ via flex --> ESD
-  BOTCAP -- CHG− --> ESD --> PMIC
+  BOTCAP["Bottom tip: centre pin = CHG+, cap ring = GND (case pogo pins)"]
+  CELL[(HCC6538, 80 mAh)]
+  BOTCAP -- CHG+ / GND --> ESD --> PMIC
   CELL --> PROT --> PMIC
   PMIC -- VSYS, 1V8, I2C --> WRAP --> TOP
   HALL -- I2C --> NRF
   NRF --> LED
 ```
 
-The top cap's CHG+ line runs down the flex to the bottom board, where all the power circuitry sits.
-The top board carries only signals and the hall sensor.
+All the power circuitry sits on the bottom board, right behind the contacts. The top board carries
+only signals and the hall sensor, and no charge current crosses the flex.

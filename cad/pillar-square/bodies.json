@@ -1,0 +1,172 @@
+{
+ "pillarSquare": {
+  "bodies": {
+   "Bottom cap": {
+    "material": "gold",
+    "mesh": "mesh/pillarSquare_Bottom_cap.stl",
+    "volume_mm3": 134.08
+   },
+   "Contact bush": {
+    "material": "resin_black",
+    "mesh": "mesh/pillarSquare_Contact_bush.stl",
+    "volume_mm3": 2.19
+   },
+   "Contact pin": {
+    "material": "gold",
+    "mesh": "mesh/pillarSquare_Contact_pin.stl",
+    "volume_mm3": 3.16
+   },
+   "Top cap": {
+    "material": "gold",
+    "mesh": "mesh/pillarSquare_Top_cap.stl",
+    "volume_mm3": 165.93
+   },
+   "Top magnet": {
+    "material": "magnet",
+    "mesh": "mesh/pillarSquare_Top_magnet.stl",
+    "volume_mm3": 18.85
+   },
+   "Frame": {
+    "material": "ti_dark",
+    "mesh": "mesh/pillarSquare_Frame.stl",
+    "volume_mm3": 193.89
+   },
+   "Pane": {
+    "material": "glass_frosted",
+    "mesh": "mesh/pillarSquare_Pane.stl",
+    "volume_mm3": 118.34
+   },
+   "Pane (2)": {
+    "material": "glass_frosted",
+    "mesh": "mesh/pillarSquare_Pane_(2).stl",
+    "volume_mm3": 118.34
+   },
+   "Pane (3)": {
+    "material": "glass_frosted",
+    "mesh": "mesh/pillarSquare_Pane_(3).stl",
+    "volume_mm3": 118.34
+   },
+   "Pane (4)": {
+    "material": "glass_frosted",
+    "mesh": "mesh/pillarSquare_Pane_(4).stl",
+    "volume_mm3": 118.34
+   },
+   "Flex wrap": {
+    "material": "flex",
+    "mesh": "mesh/pillarSquare_Flex_wrap.stl",
+    "volume_mm3": 150.37
+   },
+   "Stiffener": {
+    "material": "fr4",
+    "mesh": "mesh/pillarSquare_Stiffener.stl",
+    "volume_mm3": 46.97
+   },
+   "Stiffener (2)": {
+    "material": "fr4",
+    "mesh": "mesh/pillarSquare_Stiffener_(2).stl",
+    "volume_mm3": 46.97
+   },
+   "Stiffener (3)": {
+    "material": "fr4",
+    "mesh": "mesh/pillarSquare_Stiffener_(3).stl",
+    "volume_mm3": 46.97
+   },
+   "Stiffener (4)": {
+    "material": "fr4",
+    "mesh": "mesh/pillarSquare_Stiffener_(4).stl",
+    "volume_mm3": 46.97
+   },
+   "Cell": {
+    "material": "cell",
+    "mesh": "mesh/pillarSquare_Cell.stl",
+    "volume_mm3": 1260.96
+   },
+   "Power board": {
+    "material": "pcb_black",
+    "mesh": "mesh/pillarSquare_Power_board.stl",
+    "volume_mm3": 59.17
+   },
+   "nRF54L15": {
+    "material": "chip",
+    "mesh": "mesh/pillarSquare_nRF54L15.stl",
+    "volume_mm3": 2.11
+   },
+   "Crystal": {
+    "material": "steel_bright",
+    "mesh": "mesh/pillarSquare_Crystal.stl",
+    "volume_mm3": 0.86
+   },
+   "Mic 1": {
+    "material": "steel_bright",
+    "mesh": "mesh/pillarSquare_Mic_1.stl",
+    "volume_mm3": 9.09
+   },
+   "Hall TMAG5273": {
+    "material": "chip",
+    "mesh": "mesh/pillarSquare_Hall_TMAG5273.stl",
+    "volume_mm3": 2.32
+   },
+   "PI stiffener": {
+    "material": "fr4",
+    "mesh": "mesh/pillarSquare_PI_stiffener.stl",
+    "volume_mm3": 2.93
+   },
+   "Antenna": {
+    "material": "gold",
+    "mesh": "mesh/pillarSquare_Antenna.stl",
+    "volume_mm3": 0.69
+   },
+   "Bail": {
+    "material": "steel_bright",
+    "mesh": "mesh/pillarSquare_Bail.stl",
+    "volume_mm3": 37.79
+   },
+   "Bail magnet": {
+    "material": "magnet",
+    "mesh": "mesh/pillarSquare_Bail_magnet.stl",
+    "volume_mm3": 18.85
+   }
+  },
+  "frame": {
+   "sides": 4,
+   "board_apothem": 3.3,
+   "board_t": 0.32,
+   "board_w": 6.64,
+   "flex_apothem": 3.62,
+   "flex_w": 7.119999999999999,
+   "stiffener_w": 6.099999999999999,
+   "board_z": [
+    3.0,
+    47.0
+   ],
+   "led_apothem": 3.62,
+   "led_z": [
+    4.6,
+    40.7
+   ],
+   "led_cols": 5,
+   "led_rows": 15,
+   "length": 49.5,
+   "leverback_origin": [
+    0,
+    0,
+    53.837500000000006
+   ],
+   "leverback_rotate_x_deg": 90,
+   "boards": [
+    "Stiffener",
+    "Stiffener (2)",
+    "Stiffener (3)",
+    "Stiffener (4)"
+   ],
+   "attach": {
+    "nRF54L15": 0,
+    "Crystal": 0,
+    "Antenna": 0,
+    "PI stiffener": 0,
+    "Mic 1": 2,
+    "Hall TMAG5273": 2
+   }
+  }
+ }
+}

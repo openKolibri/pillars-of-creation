@@ -9,17 +9,67 @@
    "Rail body": {
     "material": "alu_blast",
     "mesh": "mesh/caseRail_Rail_body.stl",
-    "volume_mm3": 26990.91
+    "volume_mm3": 27226.01
    },
-   "Contact 1-": {
+   "Pogo 1 pin 1": {
     "material": "gold",
-    "mesh": "mesh/caseRail_Contact_1-.stl",
-    "volume_mm3": 23.56
+    "mesh": "mesh/caseRail_Pogo_1_pin_1.stl",
+    "volume_mm3": 2.04
    },
-   "Contact 2-": {
+   "Pogo 1 pin 1 plunger": {
     "material": "gold",
-    "mesh": "mesh/caseRail_Contact_2-.stl",
-    "volume_mm3": 23.56
+    "mesh": "mesh/caseRail_Pogo_1_pin_1_plunger.stl",
+    "volume_mm3": 0.11
+   },
+   "Pogo 1 pin 2": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Pogo_1_pin_2.stl",
+    "volume_mm3": 2.04
+   },
+   "Pogo 1 pin 2 plunger": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Pogo_1_pin_2_plunger.stl",
+    "volume_mm3": 0.11
+   },
+   "Pogo 1 pin 3": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Pogo_1_pin_3.stl",
+    "volume_mm3": 2.04
+   },
+   "Pogo 1 pin 3 plunger": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Pogo_1_pin_3_plunger.stl",
+    "volume_mm3": 0.11
+   },
+   "Pogo 2 pin 1": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Pogo_2_pin_1.stl",
+    "volume_mm3": 2.04
+   },
+   "Pogo 2 pin 1 plunger": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Pogo_2_pin_1_plunger.stl",
+    "volume_mm3": 0.11
+   },
+   "Pogo 2 pin 2": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Pogo_2_pin_2.stl",
+    "volume_mm3": 2.04
+   },
+   "Pogo 2 pin 2 plunger": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Pogo_2_pin_2_plunger.stl",
+    "volume_mm3": 0.11
+   },
+   "Pogo 2 pin 3": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Pogo_2_pin_3.stl",
+    "volume_mm3": 2.04
+   },
+   "Pogo 2 pin 3 plunger": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Pogo_2_pin_3_plunger.stl",
+    "volume_mm3": 0.11
    },
    "Light bar": {
     "material": "resin_clear",
@@ -29,17 +79,17 @@
    "Rail lid": {
     "material": "alu_gunmetal",
     "mesh": "mesh/caseRail_Rail_lid.stl",
-    "volume_mm3": 9206.42
+    "volume_mm3": 9913.29
    },
-   "Contact 1+": {
-    "material": "gold",
-    "mesh": "mesh/caseRail_Contact_1+.stl",
-    "volume_mm3": 23.56
+   "Press pad 1": {
+    "material": "tpu",
+    "mesh": "mesh/caseRail_Press_pad_1.stl",
+    "volume_mm3": 76.34
    },
-   "Contact 2+": {
-    "material": "gold",
-    "mesh": "mesh/caseRail_Contact_2+.stl",
-    "volume_mm3": 23.56
+   "Press pad 2": {
+    "material": "tpu",
+    "mesh": "mesh/caseRail_Press_pad_2.stl",
+    "volume_mm3": 76.34
    },
    "Lid screw 1": {
     "material": "steel_black",
@@ -92,14 +142,14 @@
     "at": [
      -8.5,
      0,
-     8.0
+     8.3
     ]
    },
    {
     "at": [
      8.5,
      0,
-     8.0
+     8.3
     ]
    }
   ],
@@ -109,8 +159,8 @@
     "Hinge leaf high",
     "Latch",
     "Latch pivot",
-    "Contact 1+",
-    "Contact 2+",
+    "Press pad 1",
+    "Press pad 2",
     "Lid screw 1",
     "Lid screw 2",
     "Lid screw 3",
@@ -120,7 +170,7 @@
    "pivot": [
     0,
     11.2,
-    44.15
+    44.449999999999996
    ],
    "angle_deg": -110
   }

@@ -2,12 +2,20 @@
 
 ![The three concepts closed](../render/out/cases.jpg)
 
-All three use the same idea. The pillar's two gold caps are its charge contacts, and each case
-presents a **gold contact with a magnet behind it at both ends of each well**.
+Revision 3: all three charge through **pogo pins** in the well floor. Each well has 3 pins: a centre
+pin (CHG+) on the pillar's centre pin, and two at r = 2.7 mm (GND) on the bottom cap ring. The
+contacts are concentric, so the pillar can sit at any rotation. The earring has a single magnet, in
+the top cap.
 
-- **Polarity keying:** the case's top contacts show S and its bottom contacts show N. A pillar put in
-  upside down is pushed back out, so it cannot be charged reversed.
-- **Self-seating:** the magnets pull the pillar onto both contacts at once, with no springs to wear out.
+- **Hold-down:** the pillar weighs only 0.06 N, far too little to compress three springs of about
+  0.2 to 0.3 N each.
+  - In the standing wells (B, C), a **TPU press pad** in the cap or lid pushes each pillar onto its
+    pins.
+  - In the lying troughs (A), a **Ø3 × 3 seating magnet** sits under the top magnet, offset 1 mm
+    towards the pins. It pulls the pillar into the trough and back onto them.
+- **Upside down:** the top cap shorts the centre and ring pins. Each well's current-limited switch
+  reports the fault, and the case blinks instead of charging (see
+  [electronics.md](electronics.md#1-top-magnet-bottom-pogo-contacts)).
 
 Sources are in [`cad/build.py`](../cad/build.py): `caseFuse()`, `caseSilo()` and `caseRail()`. Each
 writes `cad/case-*/` with a `.sc`, a `.step` and `bodies.json`, which lists every body with its
@@ -16,9 +24,9 @@ material.
 | | **A · Fuse block** | **B · Silo** | **C · Rail** |
 |---|---|---|---|
 | Render | ![](../render/out/case_fuse.jpg) | ![](../render/out/case_silo.jpg) | ![](../render/out/case_rail.jpg) |
-| Idea | The pillars lie between end contacts like cartridge fuses in a fuse holder | A machined canister with a screw/bayonet cap, pillars standing | A ribbed extrusion-style slab with a flip lid, like an AirPods case |
-| Closed size (mm) | 72 × 36 × 19 (+ hinge and latch: 72 × 41.5 × 20) | Ø34 × 64 | 42 × 24 × 59 |
-| Pillars | Lying. Both contacts are in the tray, so they **charge with the lid open** | Standing. The top contacts are in the cap, so they charge **only with the cap on** | Standing. The top contacts are in the lid, so they charge **only with the lid shut** |
+| Idea | The pillars lie in troughs like cartridge fuses in a fuse holder, tips against the pogo pins | A machined canister with a screw/bayonet cap, pillars standing | A ribbed extrusion-style slab with a flip lid, like an AirPods case |
+| Closed size (mm) | 72 × 36 × 19 (+ hinge and latch: 72 × 41.5 × 20) | Ø34 × 64 | 42 × 24 × 59 (room to shorten by 4 mm: the pillar is now 44 mm) |
+| Pillars | Lying. The pins and seating magnet are in the tray, so they **charge with the lid open** | Standing on the pins; the cap's press pads hold them down, so they charge reliably **with the cap on** | Standing on the pins; the lid's press pads hold them down, so they charge reliably **with the lid shut** |
 | Showing the earrings | Smoked window: the earrings are visible and their LEDs show a charging animation | Pillar tops stand proud once the cap is off. Light ring at the seam shows charge | Light bar on the side |
 | Latch | Stainless draw latch | Bayonet (pin + L-slot), no latch needed | Stainless lever latch |
 | Room for the case battery + board | ⚠ Tight: needs +5 mm of height for a 402535 LiPo under the tray | ✓ Two flat LiPos (e.g. 602535) fit in the segments beside the wells | ✓ A 601535 LiPo fits between the wells |
@@ -42,7 +50,7 @@ local shop), **Resin** means SLA (JLC 3DP or Formlabs), and **FDM** means printe
 | Screws | M2 × 4 ISO 7380 button head | Same | Black |
 | Feet | **FDM:** TPU 95A | Same | — |
 | Light pipe | Clear resin | Same | — |
-| Contacts | Turned brass, Pd + Au, with a Ø4 × 1.5 magnet behind | — | — |
+| Pogo pins (6) + seating magnets (2) | Low-force pogo pins (~20 to 30 gf, e.g. Mill-Max 0906 class *verify*) pressed into the tray; Ø3 × 3 N52 under each trough | — | — |
 | Board and battery carrier (internal, not modelled) | **FDM:** PETG | Same | — |
 
 ### B · Silo
@@ -54,7 +62,8 @@ local shop), **Resin** means SLA (JLC 3DP or Formlabs), and **FDM** means printe
 | Light ring | **Resin:** clear or frosted SLA | Same | Frosted |
 | Base | **FDM:** ASA. It carries the USB-C board and LiPos, and its layer lines are part of the look | Same | As printed |
 | Bayonet pin | Ø1.8 stainless dowel | Same | — |
-| Contacts (4) | Brass, Pd + Au | — | — |
+| Pogo pins (6) | Low-force, in the body floor | — | — |
+| Press pads (2) | **TPU** 85A, in the cap | Same | — |
 
 ### C · Rail
 
@@ -66,12 +75,14 @@ local shop), **Resin** means SLA (JLC 3DP or Formlabs), and **FDM** means printe
 | Hinge leaves, barrel | Stainless sheet + pin | Same | Black oxide |
 | Latch | Stainless sheet | Same | Black oxide |
 | Light bar | Clear resin | Same | — |
+| Pogo pins (6) + press pads (2) | Low-force pins in the body floor; TPU 85A pads in the lid | Same | — |
 
 ## Case electronics (shared)
 
 - USB-C (5 V in) → charger for the case LiPo (BQ25180 or nPM1300).
-- A boost converter or load switch per well feeds 5 V to the **top contact (CHG+)**. The bottom
-  contact (CHG−) is ground. Each well's current is measured, so the case knows which earring is full.
+- A boost converter and a **current-limited load switch with fault reporting** per well feed 5 V to
+  the centre pogo (CHG+); the ring pogos are ground. Each well's current is measured, so the case
+  knows which earring is full. The switch also catches an upside-down pillar shorting the pins.
 - Lid hall switch (DRV5032-class): with the lid open, the charge rails stay on (concept A) or turn
   off (B and C), and the earrings get a wake signal.
 - Optional nRF54L05 in the case: it reports both earrings' battery levels and lets firmware updates
@@ -85,5 +96,5 @@ local shop), **Resin** means SLA (JLC 3DP or Formlabs), and **FDM** means printe
 - **C** fits a pocket best.
 - **B** looks the most striking, but is the least practical.
 
-Suggestion: print all three in FDM/resin first (one evening). Try them with magnet mock-up pillars,
+Suggestion: print all three in FDM/resin first (one evening). Try them with printed mock-up pillars on real pogo pins,
 then send the chosen one to JLC CNC.

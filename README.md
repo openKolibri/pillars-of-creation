@@ -4,19 +4,23 @@ Light-up earrings built around a tiny cylindrical Li-ion cell. The cell is wrapp
 covered in LEDs and sealed inside a frosted glass tube, so each earring is a small glowing pillar.
 Each earring has its own radio (nRF54), microphones, hall sensor, charger and fuel gauge.
 
-Both end caps are gold-plated, magnetic **charge contacts**, and the top one is also the **magnetic
-breakaway** to a locking leverback (copied from halo-90). An industrial charging case holds the pair
-between magnetic contacts.
+A **single magnet in the top cap** is the breakaway to a locking leverback (copied from halo-90).
+The earring charges through **pogo pins in the case**, which land on a centre pin and a gold ring on
+the bottom tip. The cell is the **HCC6538**: 6.5 × 38 mm, 80 mAh, LiCoO₂, 2.8 g.
 
-> Status: **concept / mechanical revision 2**. The cell, the earring, the leverback and three case
-> concepts are modelled and rendered. Dimensions come from the reference photos until caliper
-> measurements arrive. **Read [docs/recommendations.md](docs/recommendations.md) before designing
-> the boards.** It covers four blockers: the cell datasheet, the RF window, WLCSP assembly at JLC,
-> and the mic ports.
+> Status: **concept / revision 3**. The cell, the earring (round, plus square and hex variants), the
+> leverback, three case concepts, and dense charlieplex LED layouts with pick-and-place files are
+> modelled and rendered. **Read [docs/recommendations.md](docs/recommendations.md) before designing
+> the boards.** It covers three open blockers: the RF window, WLCSP assembly at JLC, and the mic
+> ports.
 
-| The pair, lit | Exploded |
+| The pair, 552 charlieplexed 0201s each | Exploded: one top magnet, pogo contacts at the tip |
 |---|---|
 | ![earring](render/out/earring.jpg) | ![exploded](render/out/exploded.jpg) |
+
+![Round, square and hex pillars on a sparse "wave" frame](render/out/lineup.jpg)
+
+![870 charlieplexed 0201s on a flat flex](render/out/macro.jpg)
 
 | Case A · Fuse block | Case B · Silo | Case C · Rail |
 |---|---|---|
@@ -26,13 +30,16 @@ between magnetic contacts.
 
 **Design docs:**
 
-- [docs/electronics.md](docs/electronics.md): magnetic contacts, hall sensing, charging, protection
-  and fuel gauge, the JLC 6-layer plan.
+- [docs/electronics.md](docs/electronics.md): top magnet and bottom pogo contacts, hall sensing,
+  charging, protection and fuel gauge, the JLC plan.
+- [docs/led-capacity.md](docs/led-capacity.md): **how many charlieplexed 0201s each IC can drive**,
+  the line/ring layout, and brightness and power.
 - [docs/mechanical.md](docs/mechanical.md): the stack, mass and clasp.
 - [docs/case-concepts.md](docs/case-concepts.md): the three cases, with metal, resin or FDM for each part.
 - [docs/recommendations.md](docs/recommendations.md): blockers, risks, next steps.
+- [docs/faceted-pillars.md](docs/faceted-pillars.md): design idea, a stiffened flex folded into 4 or 6 faces.
 
-<details><summary>The cell renders (revision 1)</summary>
+<details><summary>The cell renders</summary>
 
 ![HCC cell, hero render](render/out/battery_hero.jpg)
 
@@ -61,6 +68,7 @@ sleeve print is a procedural stand-in, not a copy of the real label.*
   - [Antenna](#antenna)
 - [Magnetic breakaway](#magnetic-breakaway)
 - [Charging case](#charging-case)
+- [Design ideas: faceted pillars](#design-ideas-faceted-pillars)
 - [Power budget](#power-budget)
 - [Safety](#safety)
 - [Repository layout](#repository-layout)
@@ -74,13 +82,13 @@ sleeve print is a procedural stand-in, not a copy of the real label.*
 
 | Topic | Decision | Notes |
 |---|---|---|
-| Cell | Huahui Energy **HCC-series 3.7 V Li-ion**, radial leads | Size estimated from photos as **Ø6.8 × 40 mm**; the model is parametric |
-| LEDs | **Lay out both** variants on the same flex outline | A: charlieplexed 0201 single colour. B: addressable 1010 RGB |
+| Cell (rev 3) | **HCC6538**, Hunan Huahui, LiCoO₂ 3.7 V, **80 mAh**, radial leads | **Ø6.5 × 38 mm, 2.8 g** ([listing](https://www.alibaba.com/product-detail/Li-ion-6538-3-7v-80mAh_1601578153419.html)); the model is parametric |
+| LEDs | **Lay out both** variants on the same flex outline | A: charlieplexed 0201 single colour, now **552 LEDs** from 24 nRF pins (870 with a co-processor). B: addressable 1010 RGB. [Details](docs/led-capacity.md) |
 | Layout | **Split top / bottom** | Top cap: nRF54 + antenna + mic 1 + hall sensor. Bottom cap: PMIC, protector, fuel gauge, mic 2 |
-| Charging (rev 2) | **Magnets at both ends are the charge contacts** | Gold-over-brass caps with N52 magnets inside. Top = CHG+ (N out), bottom = CHG− (S out). The magnetic polarity rejects a pillar put in the wrong way round. [Details](docs/electronics.md#1-magnetic-end-caps-as-charge-contacts) |
+| Charging (rev 3) | **Single top magnet; pogo pins in the case** | Centre pin = CHG+, cap ring = GND, concentric so any rotation works. 3 pogo pins per well, held by a lid press pad or seating magnet. Replaces rev 2's magnetic contacts at both ends. [Details](docs/electronics.md#1-top-magnet-bottom-pogo-contacts) |
 | Sensing (rev 2) | **TMAG5273A2 3D hall sensor** in each earring, DRV5032 in the case | Earring-lost alert when the bail detaches, wake on lid open |
 | Power (rev 2) | **nPM1300 / nPM1304** + separate protector + optional **MAX17262** coulomb counter | [Details](docs/electronics.md#3-charging-protection-coulomb-counting) |
-| PCBs (rev 2) | **JLCPCB 6-layer, via-in-pad, JLC assembly**; 2-layer FPC LED wrap | [Details](docs/electronics.md#4-building-at-jlcpcb) |
+| PCBs (rev 2) | **JLCPCB 6-layer, via-in-pad, JLC assembly**; 2-layer FPC LED wrap with stiffeners (JLC does not make rigid-flex) | [Details](docs/electronics.md#4-building-at-jlcpcb) |
 | Shell | **Frosted glass / quartz tube**, 9 × 0.5 mm | Frosted inside only; gold-plated brass end caps |
 | Clasp (rev 2) | **Locking leverback from halo-90** + magnetic bail | The lever stops the wire slipping out of the ear; the magnet is the breakaway |
 | Case (rev 2) | **Three industrial concepts:** fuse block, silo, rail | Each part specified as metal, resin or FDM. [Details](docs/case-concepts.md) |
@@ -102,21 +110,26 @@ What the label says: Huahui New Energy, *HCC series Li-ion Battery 3.7V*. It is 
 electrolytic capacitor: an aluminium can in a printed PVC sleeve, with a black stripe of "+" marks on
 the sleeve. In this build the stripe marks the **positive** lead.
 
-### Estimated dimensions (all parameters in the CAD model)
+**Part number: HCC6538** (Hunan Huahui New Energy), LiCoO₂, 3.7 V nominal, **80 mAh**, about
+6.5 × 38 mm, 2.8 g. Source: the seller's
+[Li-ion 6538 3.7 V 80 mAh listing](https://www.alibaba.com/product-detail/Li-ion-6538-3-7v-80mAh_1601578153419.html),
+which a public HCC6538 spec page agrees with. "6538" follows the usual Ø × L naming (6.5 × 38).
+
+### Dimensions (all parameters in the CAD model)
 
 | Parameter | Value | Source |
 |---|---|---|
-| Body diameter `D` | **6.8 mm** | Photo estimate (IMG_4203, ruler ≈ 16.4 px/mm). Expect 6.3 to 7.0 |
-| Body length `L` | **40.0 mm** | Photo estimate (IMG_4203) |
+| Body diameter `D` | **6.5 mm** | HCC6538 spec. The photo estimate was 6.8 |
+| Body length `L` | **38.0 mm** | HCC6538 spec. The photo estimate was 40 |
 | Lead pitch `P` | 2.5 mm | Usual pitch for Ø6.3 radial parts |
 | Lead diameter `d` | 0.5 mm | Photo estimate |
 | Lead length (as photographed, trimmed) | ~6 mm | Photo estimate |
 | Seal recess / sleeve roll-over | 0.3 mm | Visual |
-| Capacity | **unknown, likely 30 to 80 mAh** | Needs a capacity test (CC 0.2C to 3.0 V) |
-| Mass | unknown, likely ~2.5 to 3 g | Weigh it |
+| Capacity | **80 mAh** | HCC6538 spec. Confirm with a capacity test (CC 0.2C to 3.0 V) |
+| Mass | **2.8 g** | HCC6538 spec |
+| Chemistry | LiCoO₂, charge to 4.20 V | HCC6538 spec |
 
-The label gives no part number for this size, and a web search found no HCC datasheet.
-**Caliper numbers and a capacity test are the first things to measure.**
+Still to measure with calipers: the lead pitch and lead diameter.
 
 ## System architecture
 
@@ -140,7 +153,7 @@ flowchart TB
     MIC2[MEMS mic 2<br/>PDM, port down]
     POGO[Concentric charge pads<br/>centre = VBUS, ring = GND]
   end
-  CELL[(HCC Li-ion cell<br/>Ø6.8 × 40)]
+  CELL[(HCC6538 Li-ion<br/>Ø6.5 × 38, 80 mAh)]
   CELL -- radial leads --> PROT --> PMIC
   POGO --> PMIC
   PMIC -- VSYS / 1V8 / GND / TWI / IRQ --> WRAP
@@ -154,7 +167,7 @@ flowchart TB
 
 The cell's leads come out of one end, so that end is the **bottom**. The cell connects straight to
 the bottom board, next to the charger and the charge contacts. The flex wrap carries power and
-signals the 40 mm up to the top cap. The radio sits at the top, close to the ear and away from the
+signals the 38 mm up to the top cap. The radio sits at the top, close to the ear and away from the
 case contacts, and the magnet sits on top of it.
 
 With one mic at each end, the two mics are about 45 mm apart along the pillar's axis. They form an
@@ -167,24 +180,24 @@ Radial budget (from the centre out):
 
 | Layer | Thickness (mm) | Radius after (mm) |
 |---|---|---|
-| Cell (Ø6.8) | — | 3.40 |
-| PSA + 2-layer polyimide flex with coverlay | 0.12 | 3.52 |
-| 0201 LED (variant A) / 1010 RGB (variant B) | 0.25 / 0.45 | 3.77 / 3.97 |
-| Clearance | 0.10 | 3.87 / 4.07 |
-| **Glass tube ID needed** | | **≈ 7.8 / 8.2 mm** |
+| Cell (Ø6.5, HCC6538) | — | 3.25 |
+| PSA + 2-layer polyimide flex with coverlay | 0.12 | 3.37 |
+| 0201 LED (variant A) / 1010 RGB (variant B) | 0.25 / 0.45 | 3.62 / 3.82 |
+| Clearance | 0.10 | 3.72 / 3.92 |
+| **Glass tube ID needed** | | **≈ 7.4 / 7.8 mm** |
 | Glass wall (quartz or borosilicate, sandblasted inside) | 0.5 | |
-| **Glass tube OD** | | **≈ 8.8 / 9.2 → use a 9 × 0.5 mm tube** |
+| **Glass tube OD** | | **≈ 8.4 / 8.8 → keep the 9 × 0.5 mm tube** (0.38 mm of extra gap helps the diffusion) |
 
 Axial budget (top to bottom, first pass):
 
 | Part | Height (mm) |
 |---|---|
-| Magnet (Ø3 × 1.5 N52) in a metal top cap | 2.0 |
-| Top PCB stack (nRF54, mic 1, antenna) | 1.6 |
-| Cell + flex wrap | 40.0 |
-| Lead bend + bottom PCB (PMIC, mic 2) | 2.0 |
-| Bottom cap with concentric contacts | 1.2 |
-| **Total** | **≈ 47 mm**, Ø ≈ 9 mm |
+| Top cap: Ø4 × 1.5 N52 behind a 0.25 mm floor | 1.75 |
+| Top board + parts (nRF54, mic 1, hall) | 1.85 |
+| Cell + flex wrap | 38.0 |
+| Lead bend + bottom board (PMIC, protector, mic 2) | 1.8 |
+| Bottom floor with centre pin + ring contacts | 0.6 |
+| **Total (rev 3 model)** | **44.0 mm**, Ø 9.0 mm. See [docs/mechanical.md](docs/mechanical.md) |
 
 ## Electronics
 
@@ -201,7 +214,7 @@ Axial budget (top to bottom, first pass):
 - **Nordic nPM1300** (WLCSP 3.1 × 2.4 mm): Li-ion charger (from 32 mA), 2 bucks, 2 LDO/load switches,
   fuel gauge in software via nrfxlib, ship mode, and an I2C interface that pairs natively with the nRF54.
   - **nPM1304** is Nordic's newer part aimed at very small cells (charge current down to a few mA).
-    It is the better fit if the cell turns out to be ~30 to 50 mAh. *Check availability and package.*
+    With the 80 mAh HCC6538, the nPM1300's 32 mA minimum is 0.4C, so the nPM1300 is fine. The nPM1304 stays an option for gentle charging. *Check availability and package.*
 - Load switch on the LED rail, so the LEDs draw zero quiescent current when off. This matters most
   for variant B.
 - **Separate cell protector** (BQ2970 class + dual N-FET) on the bottom board. It sits right at the
@@ -219,14 +232,15 @@ Axial budget (top to bottom, first pass):
 
 ### LED flex wrap: two variants
 
-The flex wraps once around the cell, about 21.4 mm around (π × 6.8) by 40 mm long. A tab at each end
+The flex wraps once around the cell, about 21.2 mm around (2π × 3.37 at the flex) by 38 mm long. A tab at each end
 folds over as, or plugs into, the top and bottom boards. **Both variants share this outline and the
 same end connections**, so either can be fitted.
 
 **Variant A: charlieplexed 0201 single colour**
 
-- `n` GPIO lines drive `n(n−1)` LEDs. Baseline: **16 lines → 240 LEDs** in a 16 (around) × 15 (along)
-  grid, pitch ≈ 1.34 × 2.6 mm.
+- `n` GPIO lines drive `n(n−1)` LEDs. Baseline (rev 3): **24 lines → 552 LEDs** in a 24 × 24
+  line/ring grid, pitch 0.88 × 1.56 mm, on 2 copper layers with one via per LED. 870 is possible with
+  an LED co-processor. Layouts, CPL and netlists: [docs/led-capacity.md](docs/led-capacity.md).
 - One LED, or a small group, is lit at a time with fast scanning. nRF54 GPIO drive limits peak
   current, so the brightness target is ~1 to 2 mA peak per LED.
   If that is too dim, use a dedicated charlieplex driver such as IS31FL3731 (144 LEDs, QFN 4 × 4). It
@@ -272,41 +286,64 @@ Metal caps and the magnet are not.
 
 ## Magnetic breakaway
 
-*Revision 2 replaces this section; see [docs/mechanical.md](docs/mechanical.md#the-locking-clasp-from-halo-90).*
+*Revision 3; see [docs/mechanical.md](docs/mechanical.md#the-locking-clasp-from-halo-90).*
 
-- The halo-90 locking leverback links through a steel **bail**, which has a magnet inside. The bail
-  grips the top cap's magnet through two 0.25 mm floors.
-- **Target pull-off force ≈ 1 to 2 N.** That holds the ~7 g pillar (~0.07 N) securely through normal
+- The halo-90 locking leverback links through a steel **bail** with a magnet inside. The bail grips
+  the top cap's magnet, the only magnet in the earring, through two 0.25 mm floors.
+- **Target pull-off force ≈ 1 to 2 N.** That holds the ~6.5 g pillar (~0.065 N) securely through normal
   movement, but lets go before an earlobe is hurt when the pillar snags on hair, clothing or a seat
-  belt. Two Ø4 N52 magnets are probably too strong: test it (risk R1).
-- The same top cap is the CHG+ contact. The bail is only ever at 0 V relative to the bottom cap,
-  because the contacts are a blocked charger input, never the cell.
+  belt. A Ø4 N52 pair is probably too strong: test it (risk R1).
+- The top cap carries no current, so the bail and ear wire are never part of a circuit.
 
 ## Charging case
 
-*Revision 2 replaces this section with three industrial concepts; see
-[docs/case-concepts.md](docs/case-concepts.md).*
+*Revision 3: pogo pins. See [docs/case-concepts.md](docs/case-concepts.md).*
 
-- Each well has a gold contact with a magnet behind it at **both ends**. The polarity keys the
-  pillar's orientation.
-- Case electronics: 300 to 500 mAh LiPo, USB-C, charger plus a boost converter or load switch per
-  well, a lid hall sensor (DRV5032 class) to start/stop charging and wake the earrings, and a status LED.
+- Each well floor has **3 pogo pins**: one centre pin for CHG+ and two at r = 2.7 mm on the ring for
+  GND.
+  - The standing wells (silo, rail) hold the pillars down with a TPU press pad in the lid.
+  - The lying troughs (fuse block) use a seating magnet under the top cap.
+- Case electronics: 300 to 500 mAh LiPo, USB-C, charger, and a boost converter plus a current-limited
+  switch per well, which also catches an upside-down pillar shorting the pins. There is a lid hall
+  sensor (DRV5032 class) and a status LED.
 - Optional: an nRF in the case so the phone can see the pair's battery levels and firmware updates
   can go through the case.
 
+## Design ideas: faceted pillars
+
+The cell can also sit in a **square or hexagonal prism of stiffened flex**: one JLC FPC with an FR4
+stiffener under each face, folded at the bare bends, inside a machined frame with a frosted window in
+every face. The radio moves to a zone above the cell, so its antenna radiates through a pane instead
+of from inside a metal cap. Power stays on an end board at the cell leads. Full write-up and
+trade-offs: [docs/faceted-pillars.md](docs/faceted-pillars.md).
+
+| | Round flex | Square, 4 faces | Hex, 6 faces |
+|---|---|---|---|
+| Section | Ø9.0 | 9.7 flats / 13.7 corners | 9.7 flats / 11.2 corners |
+| Length | 44.0 | 49.5 | 49.5 |
+| LEDs (charlieplex, 24 pins) | 552 | 552 | 552 |
+| Mass with cell (no bail) | 6.1 g | 8.2 g | 7.6 g |
+| Antenna | inside the top cap (B2) | behind a pane | behind a pane |
+
+![Flex panels unfolded: square outer face, hex inner face with stiffeners](render/out/unfold.jpg)
+
+| Square pair | Hex pair |
+|---|---|
+| ![square](render/out/earring_square.jpg) | ![hex](render/out/earring_hex.jpg) |
+
 ## Power budget
 
-The capacity is not yet known; the figures below assume **50 mAh**.
+**80 mAh** (HCC6538). Charge at 0.5C = 40 mA, so the nPM1300 is fine.
 
-| Mode | Est. average current | Runtime on 50 mAh |
+| Mode | Est. average current | Runtime on 80 mAh |
 |---|---|---|
 | Shelf / ship mode | < 1 µA | years |
-| Idle, BLE advertising 1 s, mics in wake-on-sound | ~20 to 40 µA | ~2 months |
-| Variant A, soft animation (~1 LED-equivalent at 2 mA) | ~2.5 mA | ~20 h |
-| Variant A, bright sparkle (~8 mA) | ~8 mA | ~6 h |
-| Variant B, 48 RGB at low brightness | ~25 to 60 mA | ~1 to 2 h |
+| Idle, BLE advertising 1 s, mics in wake-on-sound | ~20 to 40 µA | ~3 months |
+| Variant A, sparse sparkle / waves | ~4 mA | ~20 h |
+| Variant A, bright streaks (16 mA scan) | ~17 mA | ~4.5 h |
+| Variant B, 48 RGB at low brightness | ~25 to 60 mA | ~1.5 to 3 h |
 
-This assumes about 3 charges a day from the case. Variant A is the realistic all-evening option.
+Variant A is the realistic all-evening option. See [docs/led-capacity.md](docs/led-capacity.md#power).
 
 ## Safety
 
@@ -329,6 +366,7 @@ This assumes about 3 charges a day from the case. Variant A is the realistic all
 ├── docs/                    # electronics, mechanical, case concepts, recommendations
 ├── cad/
 │   ├── build.py             # generates pillar, leverback and the three cases (SolidCraft CLI)
+│   ├── pillar-square/ pillar-hex/   # design idea: 4 / 6 rigid boards, metal frame + panes
 │   ├── pillar/              # earring: caps, magnets, boards, glass, cell, flex, bail (.sc, .step, bodies.json)
 │   ├── leverback/           # earwire, lever, rivet from halo-90 + archive curves + reference STEP
 │   ├── case-fuse/ case-silo/ case-rail/    # case concepts (.sc, .step, bodies.json)
@@ -348,7 +386,7 @@ This assumes about 3 charges a day from the case. Variant A is the realistic all
 │   ├── chimera_render.sh    # battery shots only (older helper)
 │   └── out/                 # rendered JPEGs
 ├── hardware/
-│   ├── flex-led/            # LED wrap variants A and B (KiCad, coming)
+│   ├── flex-led/            # charlieplex.py → layouts/: 552/870-LED line/ring layouts, CPL, nets, SVG
 │   ├── top-board/           # nRF54 + mic + antenna
 │   ├── bottom-board/        # PMIC + protector + mic + contacts
 │   └── case/                # charging case electronics and enclosure
@@ -363,8 +401,8 @@ The cell is built from primitives, and every dimension is a parameter:
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `D` | 6.8 mm | sleeve outer diameter |
-| `L` | 40 mm | body length |
+| `D` | 6.5 mm | sleeve outer diameter |
+| `L` | 38 mm | body length |
 | `lip` | 0.6 mm | how far the sleeve rolls over each end |
 | `recess` | 0.3 mm | depth of the rubber seal below the lead-end rim |
 | `seal_h` | 1.0 mm | rubber seal thickness |
@@ -376,11 +414,13 @@ Bodies: `Sleeve` (printed PVC, with the rolled lips), `Can` (aluminium, with a s
 closed end), `Seal` (rubber), `LeadPos` (+X side, under the "+" stripe) and `LeadNeg`. Z is the cell
 axis, and the lead-end rim is at z = 0.
 
-The model was built and checked with the SolidCraft MCP. Its volume, 1443.77 mm³, matches the hand
-calculation, and it was test-rebuilt at Ø6.3 × 35 mm. When caliper numbers arrive:
+The model was built and checked with the SolidCraft MCP. It was first built at the photo estimate
+of Ø6.8 × 40, giving 1443.77 mm³, which matched the hand calculation. It has since been rebuilt to the
+HCC6538 spec, Ø6.5 × 38, giving 1260.96 mm³ (1261.0 by hand). When caliper numbers arrive for the
+leads:
 
 ```bash
-cad/battery/rebuild.sh D=6.5 L=39.5 P=2.5
+cad/battery/rebuild.sh D=6.5 L=38 P=2.5 dl=0.5
 ```
 
 This rewrites `hcc_cell.sc`, `hcc_cell.step` and `mesh/*.stl`. Re-render afterwards. The render
@@ -423,7 +463,7 @@ Add `--save-blend some.blend` to a `battery_scene.py` run to get a `.blend` to t
 python3 cad/build.py
 ```
 
-This rebuilds all 7 designs (pillar, earwire, lever, rivet and the three cases) in about 15 seconds.
+This rebuilds all 9 designs (the round, square and hex pillars, earwire, lever, rivet and the three cases) in about 15 seconds.
 For each one it writes the `.sc`, the `.step`, the STL meshes and `bodies.json` (body → material tag
 → mesh). Change sizes in the constants at the top of the pillar section (`OD`, `LTOT`, the cell
 numbers, `WELL_R`). The cases follow `LTOT`.
@@ -434,13 +474,15 @@ numbers, `WELL_R`). The cases follow `LTOT`.
   manifest.
 - **Materials:** the tags map to anodised aluminium, black-oxide steel, gold, SLA resin (clear,
   smoke, black), FDM ASA with 0.2 mm layer lines, TPU, frosted glass and polyimide flex.
-- **LEDs:** the 16 × 15 field of 0201s is generated on the flex as emissive geometry, in a "Pillars
-  of Creation" nebula palette.
+- **LEDs:** every 0201 is placed from the charlieplex layout JSON (the same positions as the CPL), as
+  emissive geometry. The frame is either "glow" (all on) or "wave" (sparse: a helical band plus
+  sparks). The nebula palette is artistic licence; the charlieplex build is single-colour.
 
-Render the six shots on Chimera:
+Generate the LED layouts, then render all eleven shots on Chimera (about 10 minutes):
 
 ```bash
-render/chimera.sh assembly_scene.py 512 earring exploded case_fuse case_silo case_rail cases
+python3 hardware/flex-led/charlieplex.py      # LED layouts, after build.py (reads the pillar frames)
+render/chimera.sh assembly_scene.py 512 lineup macro unfold earring_square earring_hex earring exploded case_fuse case_silo case_rail cases
 ```
 
 - **Electronics:** KiCad (planned). It needs a flex stack-up, and a rigid-flex stack-up for the
@@ -464,9 +506,10 @@ render/chimera.sh assembly_scene.py 512 earring exploded case_fuse case_silo cas
 
 ## Open questions
 
-- Exact cell part number, dimensions, capacity and maximum charge current. Ask Huahui for the HCC datasheet.
+- ~~Exact cell part number, dimensions, capacity~~: HCC6538, 6.5 × 38, 80 mAh. Still needed: maximum charge current, cycle life, lead pitch (calipers), and UN38.3.
 - Is the "+" stripe really positive on this cell? Check with a meter.
-- Variant A brightness: are 1 to 2 mA scanned 0201s visible through frosted glass in daylight?
+- Variant A brightness: is a 552-LED charlieplex at 2 mA peak / 1:72 all-on duty visible through frosted glass? Build the round_n24 test coupon.
 - Can a 1010 RGB part run straight from the cell (3.0 to 4.2 V), or does it need a boost converter?
 - Antenna: chip antenna or flex trace? Measure the detuning caused by the magnet and metal cap.
 - Breakaway force: test magnet sizes against the 1 to 2 N target.
+- Pogo hold-down: does the fuse block's seating magnet beat three pogo springs?
