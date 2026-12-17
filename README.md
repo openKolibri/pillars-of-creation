@@ -1,0 +1,354 @@
+# Pillars of Creation
+
+Light-up earrings built around a tiny cylindrical Li-ion cell. The cell is wrapped in a flex PCB
+covered in LEDs and sealed inside a frosted glass tube, so each earring is a small glowing pillar.
+Each earring has its own radio (nRF54), microphones, charger and a magnetic breakaway attachment.
+A clamshell charging case, similar to an AirPods case, holds and charges the pair.
+
+> Status: **concept / early mechanical**. The cell is modelled and rendered. All dimensions here
+> come from the reference photos until we take caliper measurements (see [Open questions](#open-questions)).
+
+![Battery render](render/out/battery_hero.png)
+
+---
+
+## Contents
+
+- [Design decisions so far](#design-decisions-so-far)
+- [The cell](#the-cell)
+- [System architecture](#system-architecture)
+- [Mechanical stack-up](#mechanical-stack-up)
+- [Electronics](#electronics)
+  - [Radio / MCU: nRF54L15](#radio--mcu-nrf54l15)
+  - [Power: charger, PMIC, protection](#power-charger-pmic-protection)
+  - [Microphones](#microphones)
+  - [LED flex wrap: two variants](#led-flex-wrap-two-variants)
+  - [Interconnect: rigid-flex vs. board-to-board mezzanine](#interconnect-rigid-flex-vs-board-to-board-mezzanine)
+  - [Antenna](#antenna)
+- [Magnetic breakaway](#magnetic-breakaway)
+- [Charging case](#charging-case)
+- [Power budget](#power-budget)
+- [Safety](#safety)
+- [Repository layout](#repository-layout)
+- [Toolchain and workflow](#toolchain-and-workflow)
+- [Roadmap](#roadmap)
+- [Open questions](#open-questions)
+
+---
+
+## Design decisions so far
+
+| Topic | Decision | Notes |
+|---|---|---|
+| Cell | Huahui Energy **HCC-series 3.7 V Li-ion**, radial leads | Size estimated from photos as **Ø6.8 × 40 mm**; the model is parametric |
+| LEDs | **Lay out both** variants on the same flex outline | A: charlieplexed 0201 single colour. B: addressable 1010 RGB |
+| Layout | **Split top / bottom** | Top cap: nRF54 + antenna + mic 1 + magnet. Bottom cap: PMIC/charger + mic 2 + charge contacts |
+| Charging | **Pogo contacts on the bottom tip** | Concentric centre pin and ring, so it charges in any rotation |
+| Shell | **Frosted glass / quartz tube** | Sandblasted inside to diffuse; metal end caps |
+| Wearing | Vertical pillar hanging from a magnetic top | Breaks away from the ear wire when snagged |
+
+## The cell
+
+Reference photos: [`references/battery-photos/`](references/battery-photos/). These are the original
+HEIC live photos with their `.mov` clips, plus JPEG previews in `preview/`.
+
+| Photo | What it shows |
+|---|---|
+| ![](references/battery-photos/preview/IMG_4203.jpg) | Side view against the mm ruler; used for length |
+| ![](references/battery-photos/preview/IMG_4202.jpg) | Lead end: radial leads and rubber seal |
+| ![](references/battery-photos/preview/IMG_4201.jpg) | Closed end: flat can bottom, sleeve rolled over the edge |
+| ![](references/battery-photos/preview/IMG_4199.jpg) | Sleeve print: "HCC series Li-ion Battery 3.7V", www.huahuienergy.com, Patent ZL 201510839177.5 |
+| ![](references/battery-photos/preview/IMG_4200.jpg) | Sleeve warning print |
+
+What the label says: Huahui New Energy, *HCC series Li-ion Battery 3.7V*. It is built like a radial
+electrolytic capacitor: an aluminium can in a printed PVC sleeve, with a black stripe of "+" marks on
+the sleeve. In this build the stripe marks the **positive** lead.
+
+### Estimated dimensions (all parameters in the CAD model)
+
+| Parameter | Value | Source |
+|---|---|---|
+| Body diameter `D` | **6.8 mm** | Photo estimate (IMG_4203, ruler ≈ 16.4 px/mm). Expect 6.3 to 7.0 |
+| Body length `L` | **40.0 mm** | Photo estimate (IMG_4203) |
+| Lead pitch `P` | 2.5 mm | Usual pitch for Ø6.3 radial parts |
+| Lead diameter `d` | 0.5 mm | Photo estimate |
+| Lead length (as photographed, trimmed) | ~6 mm | Photo estimate |
+| Seal recess / sleeve roll-over | 0.3 mm | Visual |
+| Capacity | **unknown, likely 30 to 80 mAh** | Needs a capacity test (CC 0.2C to 3.0 V) |
+| Mass | unknown, likely ~2.5 to 3 g | Weigh it |
+
+The label gives no part number for this size, and a web search found no HCC datasheet.
+**Caliper numbers and a capacity test are the first things to measure.**
+
+## System architecture
+
+```mermaid
+flowchart TB
+  subgraph TOP["Top cap (Ø~7.6 mm round PCB)"]
+    MAG[N52 disc magnet<br/>breakaway to ear wire]
+    NRF[nRF54L15 WLCSP<br/>BLE 6 / 2.4 GHz]
+    XO[32 MHz xtal]
+    ANT[Chip / flex antenna]
+    MIC1[MEMS mic 1<br/>PDM, port up]
+  end
+  subgraph WRAP["Flex wrap around the cell (inside glass tube)"]
+    LEDA[Variant A: charlieplexed 0201 matrix]
+    LEDB[Variant B: addressable 1010 RGB chain]
+    NTC[0201 NTC on the cell]
+  end
+  subgraph BOT["Bottom cap (Ø~7.6 mm round PCB)"]
+    PMIC[nPM1300 / nPM1304 PMIC<br/>charger + buck + LDO + fuel gauge]
+    PROT[Cell protector + FETs]
+    MIC2[MEMS mic 2<br/>PDM, port down]
+    POGO[Concentric charge pads<br/>centre = VBUS, ring = GND]
+  end
+  CELL[(HCC Li-ion cell<br/>Ø6.8 × 40)]
+  CELL -- radial leads --> PROT --> PMIC
+  POGO --> PMIC
+  PMIC -- VSYS / 1V8 / GND / TWI / IRQ --> WRAP
+  WRAP --> NRF
+  NRF -- LED lines / DIN --> WRAP
+  MIC1 --> NRF
+  MIC2 -- PDM via flex --> NRF
+  NRF --- ANT
+  NRF --- XO
+```
+
+The cell's leads come out of one end, so that end is the **bottom**. The cell connects straight to
+the bottom board, next to the charger and the charge contacts. The flex wrap carries power and
+signals the 40 mm up to the top cap. The radio sits at the top, close to the ear and away from the
+case contacts, and the magnet sits on top of it.
+
+With one mic at each end, the two mics are about 45 mm apart along the pillar's axis. They form an
+**end-fire pair** that can tell sound arriving from above (the wearer's voice) from sound arriving
+from below or the side.
+
+## Mechanical stack-up
+
+Radial budget (from the centre out):
+
+| Layer | Thickness (mm) | Radius after (mm) |
+|---|---|---|
+| Cell (Ø6.8) | — | 3.40 |
+| PSA + 2-layer polyimide flex with coverlay | 0.12 | 3.52 |
+| 0201 LED (variant A) / 1010 RGB (variant B) | 0.25 / 0.45 | 3.77 / 3.97 |
+| Clearance | 0.10 | 3.87 / 4.07 |
+| **Glass tube ID needed** | | **≈ 7.8 / 8.2 mm** |
+| Glass wall (quartz or borosilicate, sandblasted inside) | 0.5 | |
+| **Glass tube OD** | | **≈ 8.8 / 9.2 → use a 9 × 0.5 mm tube** |
+
+Axial budget (top to bottom, first pass):
+
+| Part | Height (mm) |
+|---|---|
+| Magnet (Ø3 × 1.5 N52) in a metal top cap | 2.0 |
+| Top PCB stack (nRF54, mic 1, antenna) | 1.6 |
+| Cell + flex wrap | 40.0 |
+| Lead bend + bottom PCB (PMIC, mic 2) | 2.0 |
+| Bottom cap with concentric contacts | 1.2 |
+| **Total** | **≈ 47 mm**, Ø ≈ 9 mm |
+
+## Electronics
+
+### Radio / MCU: nRF54L15
+
+- **nRF54L15** (WLCSP ~2.4 × 2.2 mm): Cortex-M33 at 128 MHz, BLE 6, 1.5 MB RRAM, PDM input, I2S,
+  and GPIO enough for the charlieplex lines. The nRF54L05/L10 are drop-in alternatives if memory allows.
+- Needs a 32 MHz crystal (1.6 × 1.2 mm). The 32 kHz clock can come from the internal RC to save space.
+- Pair sync: the left and right earrings keep their animations in step over BLE (periodic advertising
+  or a connection with a shared timebase). The phone app connects to one or both.
+
+### Power: charger, PMIC, protection
+
+- **Nordic nPM1300** (WLCSP 3.1 × 2.4 mm): Li-ion charger (from 32 mA), 2 bucks, 2 LDO/load switches,
+  fuel gauge in software via nrfxlib, ship mode, and an I2C interface that pairs natively with the nRF54.
+  - **nPM1304** is Nordic's newer part aimed at very small cells (charge current down to a few mA).
+    It is the better fit if the cell turns out to be ~30 to 50 mAh. *Check availability and package.*
+- Load switch on the LED rail, so the LEDs draw zero quiescent current when off. This matters most
+  for variant B.
+- **Separate cell protector** (BQ2970 class + dual N-FET) on the bottom board. It sits right at the
+  cell leads, as a second layer of protection under the PMIC.
+- 0201 NTC on the flex, pressed against the cell can, wired to the PMIC's NTC input.
+
+### Microphones
+
+- 2 × PDM MEMS mics, e.g. **TDK T5838 / T5848** (3.5 × 2.65 × 0.98 mm, with acoustic activity detect
+  for wake-on-sound) or a Knowles SPH0641-class part.
+- Mic 1 on the top board, ported up through the top cap. Mic 2 on the bottom board, ported out at the
+  bottom between the charge contacts.
+- Uses: sound-reactive light, beat detection, and possibly voice-activity cues. All processing runs
+  on-device; no audio is sent off the earring by default.
+
+### LED flex wrap: two variants
+
+The flex wraps once around the cell, about 21.4 mm around (π × 6.8) by 40 mm long. A tab at each end
+folds over as, or plugs into, the top and bottom boards. **Both variants share this outline and the
+same end connections**, so either can be fitted.
+
+**Variant A: charlieplexed 0201 single colour**
+
+- `n` GPIO lines drive `n(n−1)` LEDs. Baseline: **16 lines → 240 LEDs** in a 16 (around) × 15 (along)
+  grid, pitch ≈ 1.34 × 2.6 mm.
+- One LED, or a small group, is lit at a time with fast scanning. nRF54 GPIO drive limits peak
+  current, so the brightness target is ~1 to 2 mA peak per LED.
+  If that is too dim, use a dedicated charlieplex driver such as IS31FL3731 (144 LEDs, QFN 4 × 4). It
+  may only fit on a second stacked board.
+- Pros: thinnest (0.2 mm LEDs), cheapest, highest pixel count, no quiescent current.
+  Cons: one colour per build, firmware has to scan continuously, and the 16 lines need 16 traces on
+  the flex.
+
+**Variant B: addressable RGB 1010**
+
+- 1.0 × 1.0 mm addressable RGB LEDs (e.g. XINGLIGHT XL-1010RGBC-WS2812B class), one data line.
+  Baseline: **48 LEDs** = 6 around × 8 along.
+- Each LED draws roughly 0.3 to 1 mA **quiescent**, so 48 LEDs idle can draw ~15 to 50 mA. The rail
+  **must be power-gated**, and a full-colour animation could drain the cell in about an hour.
+- Pros: full colour, only 3 conductors (VLED, GND, DIN), simple firmware.
+  Cons: thicker, power hungry, fewer pixels, needs a 3.3 to 5 V rail. WS2812-class parts are often
+  marginal at Li-ion voltages, so check a 3.0 to 4.2 V supply against the datasheet.
+
+### Interconnect: rigid-flex vs. board-to-board mezzanine
+
+Two options, both kept open:
+
+1. **Rigid-flex (preferred for space):** the LED wrap, top board and bottom board are one rigid-flex
+   panel. The round end boards are rigid islands that fold over the ends of the cell. There are no
+   connectors, so it is the thinnest stack, but every revision is a new rigid-flex panel.
+2. **Mezzanine B2B (preferred for modularity):** round boards stack inside each cap with 0.35 mm pitch
+   board-to-board connectors (Hirose BM28 / Molex SlimStack class, ~0.6 to 0.8 mm mated height). The
+   LED flex ends in a matching receptacle. The radio board, PMIC board and LED wrap can each be
+   revised separately, and variant A and variant B wraps can be swapped. Cost: about 1 mm of height
+   per joint, and the connector footprint (~4 × 1.5 mm) takes a big share of a Ø7.6 mm board.
+
+A sensible path is to prototype with B2B connectors, then merge into rigid-flex once the design is settled.
+
+### Antenna
+
+The top board is only Ø7.6 mm, so the antenna is the main RF risk. Glass is transparent at 2.4 GHz.
+Metal caps and the magnet are not.
+
+- Option 1: small chip antenna on the top board, at the edge just below the metal cap.
+- Option 2: **trace antenna on the flex wrap**, a meander or loop around the top 4 to 5 mm of the
+  pillar, kept out from the LED field.
+- Pair it with a matching network. Test early with a VNA, with the earring on a head phantom.
+
+## Magnetic breakaway
+
+- An N52 disc magnet in the top cap meets a magnet or steel cup on the ear wire. The ear wire is
+  titanium or niobium (hypoallergenic) with a steel insert.
+- **Target pull-off force ≈ 1 to 2 N.** That holds the ~5 g pillar (~0.05 N) securely through normal
+  movement, but lets go before an earlobe is hurt when the pillar snags on hair, clothing or a seat
+  belt.
+- The shape should self-centre, e.g. a ball against a shallow cone, so the pillar hangs straight and
+  can swing.
+- The same magnet helps seat the pillar in the case, but the charge contacts stay at the bottom.
+
+## Charging case
+
+- AirPods-style clamshell with two vertical wells (~Ø9.5 bores) and a lid magnet.
+- Spring pins in each well: a **centre pogo pin for VBUS and a ring spring for GND** (concentric, so
+  any rotation works). A magnet in each well floor pulls the pillar down onto the contacts.
+- Case electronics: 300 to 500 mAh LiPo, USB-C, charger plus a boost converter or load switch per
+  well, a lid hall sensor (DRV5032 class) to start/stop charging and wake the earrings, and a status LED.
+- Optional: an nRF in the case so the phone can see the pair's battery levels and firmware updates
+  can go through the case.
+
+## Power budget
+
+The capacity is not yet known; the figures below assume **50 mAh**.
+
+| Mode | Est. average current | Runtime on 50 mAh |
+|---|---|---|
+| Shelf / ship mode | < 1 µA | years |
+| Idle, BLE advertising 1 s, mics in wake-on-sound | ~20 to 40 µA | ~2 months |
+| Variant A, soft animation (~1 LED-equivalent at 2 mA) | ~2.5 mA | ~20 h |
+| Variant A, bright sparkle (~8 mA) | ~8 mA | ~6 h |
+| Variant B, 48 RGB at low brightness | ~25 to 60 mA | ~1 to 2 h |
+
+This assumes about 3 charges a day from the case. Variant A is the realistic all-evening option.
+
+## Safety
+
+- This is a Li-ion cell worn on the body. It gets **two independent layers of protection** (PMIC
+  charge control plus a dedicated protector with FETs), an NTC on the cell, a conservative charge
+  current (≤ 0.5C), and a 0 to 45 °C charge window.
+- Glass: a thin quartz or borosilicate tube can break. Fit it on silicone gaskets in the end caps, and
+  consider a thin PET or PU film on the inside as a shatter liner. Drop-test it.
+- The magnetic breakaway (above) protects the ear from tearing.
+- Skin-contact metals are titanium, niobium or 316L; no nickel-plated parts at the ear.
+- Sealing: end caps bonded with UV adhesive to the glass, aiming for IP54. Mic ports need membranes.
+
+## Repository layout
+
+```
+.
+├── README.md
+├── references/
+│   └── battery-photos/      # original HEIC + MOV live photos, JPEG previews
+├── cad/
+│   └── battery/             # SolidCraft model of the HCC cell, STEP + STL exports
+├── render/
+│   ├── battery_scene.py     # Blender (Cycles) scene, materials and lighting
+│   └── out/                 # rendered PNGs
+├── hardware/
+│   ├── flex-led/            # LED wrap variants A and B (KiCad, coming)
+│   ├── top-board/           # nRF54 + mic + antenna
+│   ├── bottom-board/        # PMIC + protector + mic + contacts
+│   └── case/                # charging case electronics and enclosure
+└── firmware/                # nRF Connect SDK / Zephyr app (coming)
+```
+
+## Toolchain and workflow
+
+- **CAD: SolidCraft** (MCP / CLI / `pip install solidcraft`). The cell model is parametric: body
+  diameter, length, lead pitch, lead diameter and lead length are design parameters. When caliper
+  numbers arrive, change the parameters and re-export.
+  Exports go to `cad/battery/` as `.step` (for KiCad and mechanical work) and `.stl` (for Blender).
+- **Rendering: Blender (Cycles).** `render/battery_scene.py` loads the STL, assigns materials
+  (printed PVC sleeve, aluminium can face, black rubber seal, tinned leads), sets up studio lighting
+  and renders. Run it locally:
+
+  ```bash
+  blender -b -P render/battery_scene.py -- --samples 64 --out render/out/battery_hero.png
+  ```
+
+  Heavy renders (high samples, animations, turntables) go to **Chimera**, the GPU render box
+  reachable as `ssh chimera`:
+
+  ```bash
+  rsync -a cad render chimera:~/pillars-of-creation/
+  ```
+
+  ```bash
+  ssh chimera 'cd ~/pillars-of-creation && blender -b -P render/battery_scene.py -- --samples 512 --gpu --out render/out/battery_hero.png'
+  ```
+
+  ```bash
+  rsync -a chimera:~/pillars-of-creation/render/out/ render/out/
+  ```
+
+- **Electronics:** KiCad (planned). It needs a flex stack-up, and a rigid-flex stack-up for the
+  merged version.
+- **Firmware:** nRF Connect SDK (Zephyr) on the nRF54L15 (planned).
+
+## Roadmap
+
+1. ~~Reference photos and README~~
+2. ~~Parametric cell model and first renders~~
+3. Caliper measurements and a capacity test → update the cell parameters
+4. Glass tube sourcing (9 × 0.5 quartz/borosilicate) and a frosting test with an LED test strip
+5. Full earring assembly model: cell, flex wrap, top and bottom caps, magnet, glass, ear wire
+6. Flex wrap variants A and B (KiCad), with a shared outline and connectors
+7. Top and bottom boards. First spin uses B2B mezzanine connectors for modularity
+8. Charging case: enclosure and electronics
+9. Firmware: LED engine, PDM audio-reactive mode, BLE pair sync, PMIC / fuel gauge
+10. Rigid-flex merge and miniaturisation pass
+
+## Open questions
+
+- Exact cell part number, dimensions, capacity and maximum charge current. Ask Huahui for the HCC datasheet.
+- Is the "+" stripe really positive on this cell? Check with a meter.
+- Variant A brightness: are 1 to 2 mA scanned 0201s visible through frosted glass in daylight?
+- Can a 1010 RGB part run straight from the cell (3.0 to 4.2 V), or does it need a boost converter?
+- Antenna: chip antenna or flex trace? Measure the detuning caused by the magnet and metal cap.
+- Breakaway force: test magnet sizes against the 1 to 2 N target.
