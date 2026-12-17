@@ -384,6 +384,9 @@ Variant A is the realistic all-evening option. See [docs/led-capacity.md](docs/l
 │   ├── assembly_scene.py    # earring + case scenes: material library, LED field, 6 shots
 │   ├── chimera.sh           # any scene script on Chimera: tar over ssh, OptiX render, fetch
 │   ├── chimera_render.sh    # battery shots only (older helper)
+│   ├── film.py              # 5-minute captioned design-review film (frames + MP4)
+│   ├── chimera_film.sh      # run the film on Chimera detached: probe / start / status / fetch
+│   ├── run_film.bat         # the unattended Windows job (retries, then encodes)
 │   └── out/                 # rendered JPEGs
 ├── hardware/
 │   ├── flex-led/            # charlieplex.py → layouts/: 552/870-LED line/ring layouts, CPL, nets, SVG
@@ -483,6 +486,22 @@ Generate the LED layouts, then render all eleven shots on Chimera (about 10 minu
 ```bash
 python3 hardware/flex-led/charlieplex.py      # LED layouts, after build.py (reads the pillar frames)
 render/chimera.sh assembly_scene.py 512 lineup macro unfold earring_square earring_hex earring exploded case_fuse case_silo case_rail cases
+```
+
+**Design-review film.** `render/film.py` is a five-minute, captioned walk through the design.
+It covers the cell, the assembly, the breakaway, LED patterns, the charlieplex macro, the hex
+flex folding, blocker B2 (RF), pogo charging in the cases, and next steps. It reuses the
+assembly scene's parts and lights. Frames are rendered one at a time and can resume.
+Blender's sequencer then adds the captions and writes the H.264 MP4, so ffmpeg isn't needed.
+On Chimera it takes about 9–10 h: 7,296 frames at 1080p, 128 spp, GPU OIDN, 3.5–8 s a frame.
+Denoising on the CPU cost about 10 s a frame by itself. The job runs detached, so this Mac
+can be off:
+
+```bash
+render/chimera_film.sh probe     # time one frame per section
+render/chimera_film.sh start     # launch frames + encode on Chimera (detached, resumable)
+render/chimera_film.sh status    # last frames and ETA
+render/chimera_film.sh fetch     # copy render/out/film/pillars_design_review.mp4 back
 ```
 
 - **Electronics:** KiCad (planned). It needs a flex stack-up, and a rigid-flex stack-up for the
