@@ -1,0 +1,29 @@
+{
+ "earwire": {
+  "bodies": {
+   "Round wire": {
+    "material": "gold",
+    "mesh": "mesh/earwire_Round_wire.stl",
+    "volume_mm3": 17.35
+   }
+  }
+ },
+ "lever": {
+  "bodies": {
+   "Folded spine": {
+    "material": "gold",
+    "mesh": "mesh/lever_Folded_spine.stl",
+    "volume_mm3": 6.87
+   }
+  }
+ },
+ "rivet": {
+  "bodies": {
+   "Pivot rivet": {
+    "material": "gold",
+    "mesh": "mesh/rivet_Pivot_rivet.stl",
+    "volume_mm3": 0.35
+   }
+  }
+ }
+}

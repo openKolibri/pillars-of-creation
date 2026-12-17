@@ -1,0 +1,105 @@
+{
+ "caseSilo": {
+  "bodies": {
+   "Silo base": {
+    "material": "fdm_asa",
+    "mesh": "mesh/caseSilo_Silo_base.stl",
+    "volume_mm3": 2543.95
+   },
+   "Silo body": {
+    "material": "alu_blast",
+    "mesh": "mesh/caseSilo_Silo_body.stl",
+    "volume_mm3": 31938.29
+   },
+   "Contact 1-": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Contact_1-.stl",
+    "volume_mm3": 23.56
+   },
+   "Contact 2-": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Contact_2-.stl",
+    "volume_mm3": 23.56
+   },
+   "Light ring": {
+    "material": "resin_clear",
+    "mesh": "mesh/caseSilo_Light_ring.stl",
+    "volume_mm3": 763.16
+   },
+   "Silo cap": {
+    "material": "alu_gunmetal",
+    "mesh": "mesh/caseSilo_Silo_cap.stl",
+    "volume_mm3": 13698.45
+   },
+   "Contact 1+": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Contact_1+.stl",
+    "volume_mm3": 23.56
+   },
+   "Contact 2+": {
+    "material": "gold",
+    "mesh": "mesh/caseSilo_Contact_2+.stl",
+    "volume_mm3": 23.56
+   },
+   "Cap screw 1": {
+    "material": "steel_black",
+    "mesh": "mesh/caseSilo_Cap_screw_1.stl",
+    "volume_mm3": 5.69
+   },
+   "Cap screw 2": {
+    "material": "steel_black",
+    "mesh": "mesh/caseSilo_Cap_screw_2.stl",
+    "volume_mm3": 5.69
+   },
+   "Cap screw 3": {
+    "material": "steel_black",
+    "mesh": "mesh/caseSilo_Cap_screw_3.stl",
+    "volume_mm3": 5.69
+   },
+   "Bayonet pin": {
+    "material": "steel_bright",
+    "mesh": "mesh/caseSilo_Bayonet_pin.stl",
+    "volume_mm3": 3.05
+   }
+  },
+  "pillars": [
+   {
+    "at": [
+     -7.5,
+     0,
+     7.0
+    ]
+   },
+   {
+    "at": [
+     7.5,
+     0,
+     7.0
+    ]
+   }
+  ],
+  "open": {
+   "parts": [
+    "Silo cap",
+    "Contact 1+",
+    "Contact 2+",
+    "Cap screw 1",
+    "Cap screw 2",
+    "Cap screw 3"
+   ],
+   "axis": "Y",
+   "pivot": [
+    0,
+    0,
+    46.0
+   ],
+   "angle_deg": 180,
+   "translate": [
+    38,
+    0,
+    -29.0
+   ],
+   "note": "cap lifted off, flipped and set down beside the body"
+  }
+ }
+}

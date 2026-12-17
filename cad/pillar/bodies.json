@@ -1,0 +1,76 @@
+{
+ "pillar": {
+  "bodies": {
+   "Bottom cap": {
+    "material": "gold",
+    "mesh": "mesh/pillar_Bottom_cap.stl",
+    "volume_mm3": 112.06
+   },
+   "Bottom magnet": {
+    "material": "magnet",
+    "mesh": "mesh/pillar_Bottom_magnet.stl",
+    "volume_mm3": 18.85
+   },
+   "Bottom board": {
+    "material": "pcb",
+    "mesh": "mesh/pillar_Bottom_board.stl",
+    "volume_mm3": 30.79
+   },
+   "Top cap": {
+    "material": "gold",
+    "mesh": "mesh/pillar_Top_cap.stl",
+    "volume_mm3": 112.06
+   },
+   "Top magnet": {
+    "material": "magnet",
+    "mesh": "mesh/pillar_Top_magnet.stl",
+    "volume_mm3": 18.85
+   },
+   "Top board": {
+    "material": "pcb",
+    "mesh": "mesh/pillar_Top_board.stl",
+    "volume_mm3": 30.79
+   },
+   "Glass tube": {
+    "material": "glass_frosted",
+    "mesh": "mesh/pillar_Glass_tube.stl",
+    "volume_mm3": 594.15
+   },
+   "Cell": {
+    "material": "cell",
+    "mesh": "mesh/pillar_Cell.stl",
+    "volume_mm3": 1452.67
+   },
+   "LED flex": {
+    "material": "flex",
+    "mesh": "mesh/pillar_LED_flex.stl",
+    "volume_mm3": 104.35
+   },
+   "Bail": {
+    "material": "steel_bright",
+    "mesh": "mesh/pillar_Bail.stl",
+    "volume_mm3": 37.79
+   },
+   "Bail magnet": {
+    "material": "magnet",
+    "mesh": "mesh/pillar_Bail_magnet.stl",
+    "volume_mm3": 18.85
+   }
+  },
+  "frame": {
+   "leverback_origin": [
+    0,
+    0,
+    52.837500000000006
+   ],
+   "leverback_rotate_x_deg": 90,
+   "led_radius": 3.52,
+   "led_z": [
+    5.2,
+    43.2
+   ],
+   "length": 48.5,
+   "od": 9.0
+  }
+ }
+}

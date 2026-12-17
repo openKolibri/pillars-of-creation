@@ -1,3 +1,6 @@
 .DS_Store
 *.blend1
 __pycache__/
+cad/pillar/mesh/
+cad/leverback/mesh/
+cad/case-*/mesh/

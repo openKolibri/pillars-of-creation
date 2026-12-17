@@ -1,0 +1,128 @@
+{
+ "caseRail": {
+  "bodies": {
+   "Rail foot": {
+    "material": "fdm_asa",
+    "mesh": "mesh/caseRail_Rail_foot.stl",
+    "volume_mm3": 3643.21
+   },
+   "Rail body": {
+    "material": "alu_blast",
+    "mesh": "mesh/caseRail_Rail_body.stl",
+    "volume_mm3": 26990.91
+   },
+   "Contact 1-": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Contact_1-.stl",
+    "volume_mm3": 23.56
+   },
+   "Contact 2-": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Contact_2-.stl",
+    "volume_mm3": 23.56
+   },
+   "Light bar": {
+    "material": "resin_clear",
+    "mesh": "mesh/caseRail_Light_bar.stl",
+    "volume_mm3": 56.0
+   },
+   "Rail lid": {
+    "material": "alu_gunmetal",
+    "mesh": "mesh/caseRail_Rail_lid.stl",
+    "volume_mm3": 9206.42
+   },
+   "Contact 1+": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Contact_1+.stl",
+    "volume_mm3": 23.56
+   },
+   "Contact 2+": {
+    "material": "gold",
+    "mesh": "mesh/caseRail_Contact_2+.stl",
+    "volume_mm3": 23.56
+   },
+   "Lid screw 1": {
+    "material": "steel_black",
+    "mesh": "mesh/caseRail_Lid_screw_1.stl",
+    "volume_mm3": 3.86
+   },
+   "Lid screw 2": {
+    "material": "steel_black",
+    "mesh": "mesh/caseRail_Lid_screw_2.stl",
+    "volume_mm3": 3.86
+   },
+   "Lid screw 3": {
+    "material": "steel_black",
+    "mesh": "mesh/caseRail_Lid_screw_3.stl",
+    "volume_mm3": 3.86
+   },
+   "Lid screw 4": {
+    "material": "steel_black",
+    "mesh": "mesh/caseRail_Lid_screw_4.stl",
+    "volume_mm3": 3.86
+   },
+   "Hinge leaf low": {
+    "material": "steel_black",
+    "mesh": "mesh/caseRail_Hinge_leaf_low.stl",
+    "volume_mm3": 144.0
+   },
+   "Hinge leaf high": {
+    "material": "steel_black",
+    "mesh": "mesh/caseRail_Hinge_leaf_high.stl",
+    "volume_mm3": 144.0
+   },
+   "Hinge barrel": {
+    "material": "steel_bright",
+    "mesh": "mesh/caseRail_Hinge_barrel.stl",
+    "volume_mm3": 114.04
+   },
+   "Latch": {
+    "material": "steel_black",
+    "mesh": "mesh/caseRail_Latch.stl",
+    "volume_mm3": 70.4
+   },
+   "Latch pivot": {
+    "material": "steel_bright",
+    "mesh": "mesh/caseRail_Latch_pivot.stl",
+    "volume_mm3": 25.45
+   }
+  },
+  "pillars": [
+   {
+    "at": [
+     -8.5,
+     0,
+     8.0
+    ]
+   },
+   {
+    "at": [
+     8.5,
+     0,
+     8.0
+    ]
+   }
+  ],
+  "open": {
+   "parts": [
+    "Rail lid",
+    "Hinge leaf high",
+    "Latch",
+    "Latch pivot",
+    "Contact 1+",
+    "Contact 2+",
+    "Lid screw 1",
+    "Lid screw 2",
+    "Lid screw 3",
+    "Lid screw 4"
+   ],
+   "axis": "X",
+   "pivot": [
+    0,
+    11.2,
+    44.15
+   ],
+   "angle_deg": -110
+  }
+ }
+}

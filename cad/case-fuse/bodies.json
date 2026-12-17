@@ -1,0 +1,153 @@
+{
+ "caseFuse": {
+  "bodies": {
+   "Fuse body": {
+    "material": "alu_gunmetal",
+    "mesh": "mesh/caseFuse_Fuse_body.stl",
+    "volume_mm3": 14205.13
+   },
+   "Fuse tray": {
+    "material": "resin_black",
+    "mesh": "mesh/caseFuse_Fuse_tray.stl",
+    "volume_mm3": 12137.24
+   },
+   "Contact 1+": {
+    "material": "gold",
+    "mesh": "mesh/caseFuse_Contact_1+.stl",
+    "volume_mm3": 23.56
+   },
+   "Contact 1-": {
+    "material": "gold",
+    "mesh": "mesh/caseFuse_Contact_1-.stl",
+    "volume_mm3": 23.56
+   },
+   "Contact 2+": {
+    "material": "gold",
+    "mesh": "mesh/caseFuse_Contact_2+.stl",
+    "volume_mm3": 23.56
+   },
+   "Contact 2-": {
+    "material": "gold",
+    "mesh": "mesh/caseFuse_Contact_2-.stl",
+    "volume_mm3": 23.56
+   },
+   "Lid frame": {
+    "material": "alu_gunmetal",
+    "mesh": "mesh/caseFuse_Lid_frame.stl",
+    "volume_mm3": 6678.35
+   },
+   "Lid window": {
+    "material": "resin_smoke",
+    "mesh": "mesh/caseFuse_Lid_window.stl",
+    "volume_mm3": 6034.99
+   },
+   "Lid screw 1": {
+    "material": "steel_black",
+    "mesh": "mesh/caseFuse_Lid_screw_1.stl",
+    "volume_mm3": 4.97
+   },
+   "Lid screw 2": {
+    "material": "steel_black",
+    "mesh": "mesh/caseFuse_Lid_screw_2.stl",
+    "volume_mm3": 4.97
+   },
+   "Lid screw 3": {
+    "material": "steel_black",
+    "mesh": "mesh/caseFuse_Lid_screw_3.stl",
+    "volume_mm3": 4.97
+   },
+   "Lid screw 4": {
+    "material": "steel_black",
+    "mesh": "mesh/caseFuse_Lid_screw_4.stl",
+    "volume_mm3": 4.97
+   },
+   "Hinge pin": {
+    "material": "steel_bright",
+    "mesh": "mesh/caseFuse_Hinge_pin.stl",
+    "volume_mm3": 139.13
+   },
+   "Latch": {
+    "material": "steel_black",
+    "mesh": "mesh/caseFuse_Latch.stl",
+    "volume_mm3": 222.88
+   },
+   "Latch pivot": {
+    "material": "steel_bright",
+    "mesh": "mesh/caseFuse_Latch_pivot.stl",
+    "volume_mm3": 72.38
+   },
+   "Light pipe": {
+    "material": "resin_clear",
+    "mesh": "mesh/caseFuse_Light_pipe.stl",
+    "volume_mm3": 7.04
+   },
+   "Foot 1": {
+    "material": "tpu",
+    "mesh": "mesh/caseFuse_Foot_1.stl",
+    "volume_mm3": 22.62
+   },
+   "Foot 2": {
+    "material": "tpu",
+    "mesh": "mesh/caseFuse_Foot_2.stl",
+    "volume_mm3": 22.62
+   },
+   "Foot 3": {
+    "material": "tpu",
+    "mesh": "mesh/caseFuse_Foot_3.stl",
+    "volume_mm3": 22.62
+   },
+   "Foot 4": {
+    "material": "tpu",
+    "mesh": "mesh/caseFuse_Foot_4.stl",
+    "volume_mm3": 22.62
+   }
+  },
+  "pillars": [
+   {
+    "at": [
+     -24.25,
+     -7.5,
+     11.0
+    ],
+    "rotate_y_deg": 90
+   },
+   {
+    "at": [
+     -24.25,
+     7.5,
+     11.0
+    ],
+    "rotate_y_deg": 90
+   }
+  ],
+  "open": {
+   "parts": [
+    "Lid frame",
+    "Lid window",
+    "Lid screw 1",
+    "Lid screw 2",
+    "Lid screw 3",
+    "Lid screw 4"
+   ],
+   "axis": "X",
+   "pivot": [
+    0,
+    19.2,
+    12.1
+   ],
+   "angle_deg": -105
+  },
+  "latch": {
+   "parts": [
+    "Latch"
+   ],
+   "axis": "X",
+   "pivot": [
+    0,
+    -19.2,
+    6.5
+   ],
+   "angle_deg": 70
+  }
+ }
+}

@@ -2,21 +2,47 @@
 
 Light-up earrings built around a tiny cylindrical Li-ion cell. The cell is wrapped in a flex PCB
 covered in LEDs and sealed inside a frosted glass tube, so each earring is a small glowing pillar.
-Each earring has its own radio (nRF54), microphones, charger and a magnetic breakaway attachment.
-A clamshell charging case, similar to an AirPods case, holds and charges the pair.
+Each earring has its own radio (nRF54), microphones, hall sensor, charger and fuel gauge.
 
-> Status: **concept / early mechanical**. The cell is modelled and rendered. All dimensions here
-> come from the reference photos until we take caliper measurements (see [Open questions](#open-questions)).
+Both end caps are gold-plated, magnetic **charge contacts**, and the top one is also the **magnetic
+breakaway** to a locking leverback (copied from halo-90). An industrial charging case holds the pair
+between magnetic contacts.
+
+> Status: **concept / mechanical revision 2**. The cell, the earring, the leverback and three case
+> concepts are modelled and rendered. Dimensions come from the reference photos until caliper
+> measurements arrive. **Read [docs/recommendations.md](docs/recommendations.md) before designing
+> the boards.** It covers four blockers: the cell datasheet, the RF window, WLCSP assembly at JLC,
+> and the mic ports.
+
+| The pair, lit | Exploded |
+|---|---|
+| ![earring](render/out/earring.jpg) | ![exploded](render/out/exploded.jpg) |
+
+| Case A · Fuse block | Case B · Silo | Case C · Rail |
+|---|---|---|
+| ![fuse](render/out/case_fuse.jpg) | ![silo](render/out/case_silo.jpg) | ![rail](render/out/case_rail.jpg) |
+
+![The three case concepts](render/out/cases.jpg)
+
+**Design docs:**
+
+- [docs/electronics.md](docs/electronics.md): magnetic contacts, hall sensing, charging, protection
+  and fuel gauge, the JLC 6-layer plan.
+- [docs/mechanical.md](docs/mechanical.md): the stack, mass and clasp.
+- [docs/case-concepts.md](docs/case-concepts.md): the three cases, with metal, resin or FDM for each part.
+- [docs/recommendations.md](docs/recommendations.md): blockers, risks, next steps.
+
+<details><summary>The cell renders (revision 1)</summary>
 
 ![HCC cell, hero render](render/out/battery_hero.jpg)
 
-| Upright, as it will hang | Vent end macro | SolidCraft model |
+| Upright | Vent end macro | SolidCraft model |
 |---|---|---|
 | ![pillar](render/out/battery_pillar.jpg) | ![ends](render/out/battery_ends.jpg) | ![solidcraft](cad/battery/solidcraft_preview.png) |
 
 *Cycles renders of the parametric cell model, made on Chimera (RTX 3070, OptiX, 512 samples). The
-sleeve print is a procedural stand-in: polarity stripe, "+" marks, abstract small print and warning
-boxes. It is not a copy of the real label.*
+sleeve print is a procedural stand-in, not a copy of the real label.*
+</details>
 
 ---
 
@@ -50,10 +76,14 @@ boxes. It is not a copy of the real label.*
 |---|---|---|
 | Cell | Huahui Energy **HCC-series 3.7 V Li-ion**, radial leads | Size estimated from photos as **Ø6.8 × 40 mm**; the model is parametric |
 | LEDs | **Lay out both** variants on the same flex outline | A: charlieplexed 0201 single colour. B: addressable 1010 RGB |
-| Layout | **Split top / bottom** | Top cap: nRF54 + antenna + mic 1 + magnet. Bottom cap: PMIC/charger + mic 2 + charge contacts |
-| Charging | **Pogo contacts on the bottom tip** | Concentric centre pin and ring, so it charges in any rotation |
-| Shell | **Frosted glass / quartz tube** | Sandblasted inside to diffuse; metal end caps |
-| Wearing | Vertical pillar hanging from a magnetic top | Breaks away from the ear wire when snagged |
+| Layout | **Split top / bottom** | Top cap: nRF54 + antenna + mic 1 + hall sensor. Bottom cap: PMIC, protector, fuel gauge, mic 2 |
+| Charging (rev 2) | **Magnets at both ends are the charge contacts** | Gold-over-brass caps with N52 magnets inside. Top = CHG+ (N out), bottom = CHG− (S out). The magnetic polarity rejects a pillar put in the wrong way round. [Details](docs/electronics.md#1-magnetic-end-caps-as-charge-contacts) |
+| Sensing (rev 2) | **TMAG5273A2 3D hall sensor** in each earring, DRV5032 in the case | Earring-lost alert when the bail detaches, wake on lid open |
+| Power (rev 2) | **nPM1300 / nPM1304** + separate protector + optional **MAX17262** coulomb counter | [Details](docs/electronics.md#3-charging-protection-coulomb-counting) |
+| PCBs (rev 2) | **JLCPCB 6-layer, via-in-pad, JLC assembly**; 2-layer FPC LED wrap | [Details](docs/electronics.md#4-building-at-jlcpcb) |
+| Shell | **Frosted glass / quartz tube**, 9 × 0.5 mm | Frosted inside only; gold-plated brass end caps |
+| Clasp (rev 2) | **Locking leverback from halo-90** + magnetic bail | The lever stops the wire slipping out of the ear; the magnet is the breakaway |
+| Case (rev 2) | **Three industrial concepts:** fuse block, silo, rail | Each part specified as metal, resin or FDM. [Details](docs/case-concepts.md) |
 
 ## The cell
 
@@ -242,20 +272,23 @@ Metal caps and the magnet are not.
 
 ## Magnetic breakaway
 
-- An N52 disc magnet in the top cap meets a magnet or steel cup on the ear wire. The ear wire is
-  titanium or niobium (hypoallergenic) with a steel insert.
-- **Target pull-off force ≈ 1 to 2 N.** That holds the ~5 g pillar (~0.05 N) securely through normal
+*Revision 2 replaces this section; see [docs/mechanical.md](docs/mechanical.md#the-locking-clasp-from-halo-90).*
+
+- The halo-90 locking leverback links through a steel **bail**, which has a magnet inside. The bail
+  grips the top cap's magnet through two 0.25 mm floors.
+- **Target pull-off force ≈ 1 to 2 N.** That holds the ~7 g pillar (~0.07 N) securely through normal
   movement, but lets go before an earlobe is hurt when the pillar snags on hair, clothing or a seat
-  belt.
-- The shape should self-centre, e.g. a ball against a shallow cone, so the pillar hangs straight and
-  can swing.
-- The same magnet helps seat the pillar in the case, but the charge contacts stay at the bottom.
+  belt. Two Ø4 N52 magnets are probably too strong: test it (risk R1).
+- The same top cap is the CHG+ contact. The bail is only ever at 0 V relative to the bottom cap,
+  because the contacts are a blocked charger input, never the cell.
 
 ## Charging case
 
-- AirPods-style clamshell with two vertical wells (~Ø9.5 bores) and a lid magnet.
-- Spring pins in each well: a **centre pogo pin for VBUS and a ring spring for GND** (concentric, so
-  any rotation works). A magnet in each well floor pulls the pillar down onto the contacts.
+*Revision 2 replaces this section with three industrial concepts; see
+[docs/case-concepts.md](docs/case-concepts.md).*
+
+- Each well has a gold contact with a magnet behind it at **both ends**. The polarity keys the
+  pillar's orientation.
 - Case electronics: 300 to 500 mAh LiPo, USB-C, charger plus a boost converter or load switch per
   well, a lid hall sensor (DRV5032 class) to start/stop charging and wake the earrings, and a status LED.
 - Optional: an nRF in the case so the phone can see the pair's battery levels and firmware updates
@@ -293,7 +326,13 @@ This assumes about 3 charges a day from the case. Variant A is the realistic all
 ├── README.md
 ├── references/
 │   └── battery-photos/      # original HEIC + MOV live photos, JPEG previews
+├── docs/                    # electronics, mechanical, case concepts, recommendations
 ├── cad/
+│   ├── build.py             # generates pillar, leverback and the three cases (SolidCraft CLI)
+│   ├── pillar/              # earring: caps, magnets, boards, glass, cell, flex, bail (.sc, .step, bodies.json)
+│   ├── leverback/           # earwire, lever, rivet from halo-90 + archive curves + reference STEP
+│   ├── case-fuse/ case-silo/ case-rail/    # case concepts (.sc, .step, bodies.json)
+│   │                        # mesh/ folders are generated by build.py and ignored by git
 │   └── battery/
 │       ├── hcc_cell.sc          # SolidCraft design (parametric)
 │       ├── hcc_cell.step        # all 5 bodies, for KiCad / mechanical CAD
@@ -304,7 +343,9 @@ This assumes about 3 charges a day from the case. Variant A is the realistic all
 │       └── mesh/                # Sleeve, Can, Seal, LeadPos, LeadNeg (.stl, 2 µm chord)
 ├── render/
 │   ├── battery_scene.py     # Blender (Cycles) scene: materials, label texture, lighting, 3 shots
-│   ├── chimera_render.sh    # push to Chimera, render on the GPU, pull results back
+│   ├── assembly_scene.py    # earring + case scenes: material library, LED field, 6 shots
+│   ├── chimera.sh           # any scene script on Chimera: tar over ssh, OptiX render, fetch
+│   ├── chimera_render.sh    # battery shots only (older helper)
 │   └── out/                 # rendered JPEGs
 ├── hardware/
 │   ├── flex-led/            # LED wrap variants A and B (KiCad, coming)
@@ -376,6 +417,32 @@ render/chimera_render.sh 512 hero pillar ends
 
 Add `--save-blend some.blend` to a `battery_scene.py` run to get a `.blend` to tweak by hand.
 
+### Earring and cases
+
+```bash
+python3 cad/build.py
+```
+
+This rebuilds all 7 designs (pillar, earwire, lever, rivet and the three cases) in about 15 seconds.
+For each one it writes the `.sc`, the `.step`, the STL meshes and `bodies.json` (body → material tag
+→ mesh). Change sizes in the constants at the top of the pillar section (`OD`, `LTOT`, the cell
+numbers, `WELL_R`). The cases follow `LTOT`.
+
+`render/assembly_scene.py` reads the `bodies.json` files and assembles each shot:
+
+- **Placement:** pillars go into the wells, and lids open about their hinge axes, all from the
+  manifest.
+- **Materials:** the tags map to anodised aluminium, black-oxide steel, gold, SLA resin (clear,
+  smoke, black), FDM ASA with 0.2 mm layer lines, TPU, frosted glass and polyimide flex.
+- **LEDs:** the 16 × 15 field of 0201s is generated on the flex as emissive geometry, in a "Pillars
+  of Creation" nebula palette.
+
+Render the six shots on Chimera:
+
+```bash
+render/chimera.sh assembly_scene.py 512 earring exploded case_fuse case_silo case_rail cases
+```
+
 - **Electronics:** KiCad (planned). It needs a flex stack-up, and a rigid-flex stack-up for the
   merged version.
 - **Firmware:** nRF Connect SDK (Zephyr) on the nRF54L15 (planned).
@@ -384,14 +451,16 @@ Add `--save-blend some.blend` to a `battery_scene.py` run to get a `.blend` to t
 
 1. ~~Reference photos and README~~
 2. ~~Parametric cell model and first renders~~
-3. Caliper measurements and a capacity test → update the cell parameters
-4. Glass tube sourcing (9 × 0.5 quartz/borosilicate) and a frosting test with an LED test strip
-5. Full earring assembly model: cell, flex wrap, top and bottom caps, magnet, glass, ear wire
-6. Flex wrap variants A and B (KiCad), with a shared outline and connectors
-7. Top and bottom boards. First spin uses B2B mezzanine connectors for modularity
-8. Charging case: enclosure and electronics
-9. Firmware: LED engine, PDM audio-reactive mode, BLE pair sync, PMIC / fuel gauge
-10. Rigid-flex merge and miniaturisation pass
+3. ~~Full earring assembly model: cell, flex wrap, magnetic contact caps, glass, bail, halo-90 leverback~~
+4. ~~Three industrial case concepts with a material for each part~~
+5. Caliper measurements and a capacity test → update the cell parameters (blocker B1)
+6. RF window mock-up and antenna test (B2); breakaway magnet test (R1)
+7. Glass tube sourcing (9 × 0.5 quartz/borosilicate) and a frosting test with an LED test strip
+8. Flex wrap variants A and B (KiCad), with a shared outline and connectors
+9. Top and bottom boards, JLC 6-layer, panelised with a breakout test board
+10. Print the three cases in FDM/resin, choose one → JLC CNC + SLA; case electronics
+11. Firmware: LED engine, PDM audio-reactive mode, BLE pair sync, PMIC / fuel gauge, earring-lost alert
+12. Rigid-flex merge and miniaturisation pass
 
 ## Open questions
 
