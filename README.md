@@ -387,6 +387,8 @@ Variant A is the realistic all-evening option. See [docs/led-capacity.md](docs/l
 │   ├── film.py              # 5-minute captioned design-review film (frames + MP4)
 │   ├── chimera_film.sh      # run the film on Chimera detached: probe / start / status / fetch
 │   ├── run_film.bat         # the unattended Windows job (retries, then encodes)
+│   ├── reel.py              # 10 s vertical (1080×1920) Instagram Stories reel from the film's scenes
+│   ├── run_reel.bat         # the unattended Windows job for the reel
 │   └── out/                 # rendered JPEGs
 ├── hardware/
 │   ├── flex-led/            # charlieplex.py → layouts/: 552/870-LED line/ring layouts, CPL, nets, SVG
@@ -502,6 +504,17 @@ render/chimera_film.sh probe     # time one frame per section
 render/chimera_film.sh start     # launch frames + encode on Chimera (detached, resumable)
 render/chimera_film.sh status    # last frames and ETA
 render/chimera_film.sh fetch     # copy render/out/film/pillars_design_review.mp4 back
+```
+
+**Stories reel.** `render/reel.py` cuts the same scenes into a 10-second, 1080×1920, 30 fps
+action reel: 12 shots with fast cuts, punch-in zooms, sped-up section time and big titles.
+The titles stay out of the top 13 % and bottom 18 %, where Instagram draws its own UI.
+It's 300 frames, about 35–40 min on Chimera:
+
+```bash
+render/chimera_film.sh reel-start   # launch frames + encode on Chimera (detached)
+render/chimera_film.sh reel-status
+render/chimera_film.sh reel-fetch   # render/out/reel/pillars_reel_story.mp4 + check stills
 ```
 
 - **Electronics:** KiCad (planned). It needs a flex stack-up, and a rigid-flex stack-up for the
